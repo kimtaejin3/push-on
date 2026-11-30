@@ -1,5 +1,7 @@
 # iOS 출시 + Pro(평생, 1,900원) 결제 체크리스트
 
+> **2026-11-30 부터 남은 출시 작업은 [`release-1.9.0-checklist.md`](release-1.9.0-checklist.md) 에서 관리한다.** 이 문서는 Pro 설정 기록으로 남겨 둔다.
+
 시작: 2026-11-24 · 결제 방식: RevenueCat (`react-native-purchases`)
 `(직접)` = 계좌·계약·심사 제출처럼 사용자만 할 수 있는 일. 끝나면 `[x]` 로 바꾸고 날짜를 적는다.
 

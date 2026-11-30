@@ -12,6 +12,7 @@ import {navigationRef} from '../../../navigations/navigationRef';
 import {isConsentFlowDone, runConsentFlow} from '../../../utils/adsConsent';
 import {isProNow} from '../../../utils/purchases';
 import {useStreakCelebration} from '../streak/StreakCelebrationProvider';
+import {useAchievementCelebration} from '../achievements/AchievementCelebrationProvider';
 import {useToast} from '../../ui/feedback/ToastProvider';
 import {SavingOverlay} from './SavingOverlay';
 import {TrackingPrePrompt} from './TrackingPrePrompt';
@@ -49,6 +50,7 @@ const MAX_SAVING_MS = 1000;
 
 export function AdExitFlowProvider({children}: {children: ReactNode}) {
   const {celebrateThen} = useStreakCelebration();
+  const {celebrateAchievementsThen} = useAchievementCelebration();
   const {show: showToast} = useToast();
   const {recordWorkout, recordTestDay} = useAds();
   const inFlight = useRef(false);
@@ -160,12 +162,13 @@ export function AdExitFlowProvider({children}: {children: ReactNode}) {
     };
 
     try {
-      celebrateThen(run);
+      // 스트릭 축하 → 새 배지·레벨업 축하 → 광고 순서
+      celebrateThen(() => celebrateAchievementsThen(run));
     } catch (error) {
       console.warn('[광고] 결과 축하 처리 실패:', error);
       finish();
     }
-  }, [celebrateThen, recordWorkout, recordTestDay, showPrePrompt, showToast]);
+  }, [celebrateThen, celebrateAchievementsThen, recordWorkout, recordTestDay, showPrePrompt, showToast]);
 
   return (
     <ResultExitContext.Provider value={exit}>

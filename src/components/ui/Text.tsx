@@ -20,6 +20,7 @@ interface TextProps {
   weight?: FontWeight;
   numeric?: boolean;
   style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
   children: ReactNode;
 }
 
@@ -46,6 +47,7 @@ export function Text({
   weight,
   numeric,
   style,
+  numberOfLines,
   children,
 }: TextProps) {
   const typography = textVariants[variant];
@@ -75,6 +77,7 @@ export function Text({
 
   return (
     <NativeText
+      numberOfLines={numberOfLines}
       style={[
         styles.text,
         {

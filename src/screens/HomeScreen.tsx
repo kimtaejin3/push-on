@@ -25,6 +25,8 @@ import {useSession} from '../hooks/useSession';
 import {useStreak} from '../hooks/useStreak';
 import {toProgramState} from '../remote/program';
 import {getBestSetBefore} from '../remote/workoutHistory';
+import {LevelCard} from '../components/features/achievements/LevelCard';
+import {useAchievements} from '../hooks/useAchievements';
 import {currentProgramQueryOptions} from '../tanstack-query';
 import {queryKeys} from '../tanstack-query/queryKeys';
 import {color, layout, radius, space} from '../theme';
@@ -46,6 +48,7 @@ function HomeScreen(): React.JSX.Element {
   const {now, refresh: refreshNow} = useNow();
   useFocusEffect(useCallback(() => refreshNow(), [refreshNow]));
   const streak = useStreak(now);
+  const achievements = useAchievements();
   const best = useQuery({
     queryKey: [...queryKeys.pushup.all, 'bestChallengeSet', user?.id],
     queryFn: () => getBestSetBefore(new Date().toISOString(), 'challenge'),
@@ -170,6 +173,12 @@ function HomeScreen(): React.JSX.Element {
           <Text variant="title">오늘 할 운동</Text>
         </View>
         {renderHero()}
+        {!achievements.isError && (
+          <LevelCard
+            data={achievements.data}
+            onPress={() => navigation.navigate('Achievements')}
+          />
+        )}
         {streak && (
           <StreakRow
             streak={streak}

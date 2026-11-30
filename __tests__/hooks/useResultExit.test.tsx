@@ -26,6 +26,9 @@ const mockConfig = jest.fn();
 jest.mock('../../src/components/features/streak/StreakCelebrationProvider', () => ({
   useStreakCelebration: () => ({celebrateThen: mockCelebrateThen}),
 }));
+jest.mock('../../src/components/features/achievements/AchievementCelebrationProvider', () => ({
+  useAchievementCelebration: () => ({celebrateAchievementsThen: (next: () => void) => next()}),
+}));
 jest.mock('../../src/components/ui/feedback/ToastProvider', () => ({
   useToast: () => ({show: mockToast}),
 }));

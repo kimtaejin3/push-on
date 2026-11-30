@@ -10,6 +10,7 @@ import {UpdateModal} from './src/components/common/UpdateModal';
 import {useReminderSync} from './src/hooks/useReminderSync';
 import {StreakCelebrationProvider} from './src/components/features/streak/StreakCelebrationProvider';
 import {AdExitFlowProvider} from './src/components/features/ads/AdExitFlowProvider';
+import {AchievementCelebrationProvider} from './src/components/features/achievements/AchievementCelebrationProvider';
 import {useAds} from './src/hooks/useAds';
 import {useAdConfigRefresh} from './src/hooks/useAdConfigRefresh';
 import {loadConsentFlowDone} from './src/utils/adsConsent';
@@ -147,9 +148,11 @@ function App(): React.JSX.Element {
           {/* 배너가 표시되면 내비게이션의 안전 영역을 새 위치에서 계산한다 */}
           <SafeAreaProvider>
             <StreakCelebrationProvider>
-              <AdExitFlowProvider>
-                <AppNavigation />
-              </AdExitFlowProvider>
+              <AchievementCelebrationProvider>
+                <AdExitFlowProvider>
+                  <AppNavigation />
+                </AdExitFlowProvider>
+              </AchievementCelebrationProvider>
             </StreakCelebrationProvider>
           </SafeAreaProvider>
         </ToastProvider>

@@ -35,3 +35,10 @@ jest.mock('react-native-purchases-ui', () => ({
     RESTORED: 'RESTORED',
   },
 }));
+
+// 진동은 네이티브 모듈이라 테스트에서는 아무것도 하지 않는다 (버튼·축하 화면이 부른다)
+jest.mock('react-native-haptic-feedback', () => ({
+  __esModule: true,
+  default: {trigger: jest.fn()},
+  trigger: jest.fn(),
+}));

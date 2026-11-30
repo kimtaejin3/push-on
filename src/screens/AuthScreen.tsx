@@ -20,6 +20,8 @@ import {ScreenHeader} from '../components/ui/ScreenHeader';
 import {ConfirmDialog} from '../components/ui/feedback/ConfirmDialog';
 import {useToast} from '../components/ui/feedback/ToastProvider';
 import {useAuth, type SignInResult} from '../hooks/useAuth';
+import {useAchievements} from '../hooks/useAchievements';
+import {LevelEmblem} from '../components/features/achievements/LevelEmblem';
 import {color, layout, radius, space} from '../theme';
 import type {Provider} from '../types/auth';
 
@@ -34,14 +36,14 @@ const buttons = [
   {
     provider: 'kakao',
     name: '카카오',
-    title: '카카오로 시작하기',
+    title: '카카오로 계속하기',
     logo: KakaoLogo,
     logoColor: '#000000',
   },
   {
     provider: 'google',
     name: 'Google',
-    title: 'Google로 시작하기',
+    title: 'Google로 계속하기',
     logo: GoogleLogo,
     logoColor: undefined,
   },
@@ -51,7 +53,11 @@ interface AuthScreenProps {
   /** 게스트 계정을 못 만들어 이 화면이 앱 첫 화면으로 뜬 경우(오프라인 등) 다시 시도 */
   onRetryGuest?: () => void;
   /** 설정에서 연 '로그인' 화면일 때 내비게이션 (스택 화면으로 쓰일 때만 들어온다) */
-  navigation?: {goBack: () => void; canGoBack: () => boolean};
+  navigation?: {
+    goBack: () => void;
+    canGoBack: () => boolean;
+    navigate: (screen: 'TermsOfService' | 'PrivacyPolicy') => void;
+  };
 }
 
 /**
@@ -69,6 +75,8 @@ export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) 
   const [exists, setExists] = useState<Extract<SignInResult, {status: 'exists'}> | null>(null);
   const signingIn = useRef(false);
   const isRoute = navigation !== undefined;
+  const {data: achievements} = useAchievements();
+  const kept = achievements && achievements.input.totalReps > 0 ? achievements : null;
 
   const finish = () => {
     if (navigation?.canGoBack()) {
@@ -130,6 +138,25 @@ export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) 
               지금까지의 운동 기록이 그대로 계정에 이어져요.{'\n'}앱을 지우거나 폰을
               바꿔도 로그인하면 다시 볼 수 있어요.
             </Text>
+            {kept && (
+              <View style={styles.kept} accessibilityLabel={`보관할 기록: 레벨 ${kept.level.level}, 누적 ${kept.input.totalReps}개, 운동한 날 ${kept.input.workoutDays}일, 배지 ${kept.earnedCount}개`}>
+                <LevelEmblem level={kept.level.level} size={48} />
+                <View style={styles.keptText}>
+                  <Text weight={800}>
+                    Lv.{kept.level.level} {kept.level.name}
+                  </Text>
+                  <Text variant="caption" color="textMuted">
+                    누적 {kept.input.totalReps.toLocaleString()}개 · {kept.input.workoutDays}일 운동 · 배지{' '}
+                    {kept.earnedCount}개
+                  </Text>
+                </View>
+                <View style={styles.keptBadge}>
+                  <Text variant="caption" weight={800} color="record">
+                    그대로 이어져요
+                  </Text>
+                </View>
+              </View>
+            )}
           </View>
         ) : (
         <View style={styles.hero}>
@@ -226,9 +253,27 @@ export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) 
           <Text variant="caption" color="textMuted">
             계속하면 아래 내용에 동의하게 돼요
           </Text>
-          <Text variant="caption" weight={600}>
-            이용약관 · 개인정보 처리방침
-          </Text>
+          {navigation ? (
+            <View style={styles.links}>
+              <Pressable accessibilityRole="link" hitSlop={8} onPress={() => navigation.navigate('TermsOfService')}>
+                <Text variant="caption" weight={600} style={styles.link}>
+                  이용약관
+                </Text>
+              </Pressable>
+              <Text variant="caption" color="textMuted">
+                ·
+              </Text>
+              <Pressable accessibilityRole="link" hitSlop={8} onPress={() => navigation.navigate('PrivacyPolicy')}>
+                <Text variant="caption" weight={600} style={styles.link}>
+                  개인정보 처리방침
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Text variant="caption" weight={600}>
+              이용약관 · 개인정보 처리방침
+            </Text>
+          )}
         </View>
       </ScrollView>
       <ConfirmDialog
@@ -287,4 +332,24 @@ const styles = StyleSheet.create({
   warning: {backgroundColor: `${color.record}1F`},
   error: {backgroundColor: `${color.alert}1F`},
   footer: {alignItems: 'center', gap: space[4]},
+  links: {flexDirection: 'row', alignItems: 'center', gap: 6},
+  link: {textDecorationLine: 'underline'},
+  kept: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    marginTop: space[24],
+    padding: space[16],
+    borderRadius: radius.l,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderColor: color.activeSoft,
+  },
+  keptText: {flex: 1, gap: 2},
+  keptBadge: {
+    paddingHorizontal: space[8],
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    backgroundColor: '#FFB0201F',
+  },
 });

@@ -1,6 +1,6 @@
 import React, {useCallback} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import {useQuery} from '@tanstack/react-query';
+import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {Alert, ScrollView, StyleSheet, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {NativeAdCard} from '../components/ads/NativeAdCard';
@@ -27,6 +27,9 @@ import {toProgramState} from '../remote/program';
 import {getBestSetBefore} from '../remote/workoutHistory';
 import {LevelCard} from '../components/features/achievements/LevelCard';
 import {useAchievements} from '../hooks/useAchievements';
+import {GuestBackupCard} from '../components/features/home/GuestBackupCard';
+import {isGuestUser} from '../remote/guest';
+import {isGuestNudgeSnoozed, snoozeGuestNudge} from '../utils/guestNudgeStorage';
 import {currentProgramQueryOptions} from '../tanstack-query';
 import {queryKeys} from '../tanstack-query/queryKeys';
 import {color, layout, radius, space} from '../theme';
@@ -49,6 +52,21 @@ function HomeScreen(): React.JSX.Element {
   useFocusEffect(useCallback(() => refreshNow(), [refreshNow]));
   const streak = useStreak(now);
   const achievements = useAchievements();
+  const guest = isGuestUser(user);
+  const nudgeSnoozed = useQuery({
+    queryKey: ['guestNudgeSnoozed'],
+    queryFn: () => isGuestNudgeSnoozed(),
+    enabled: guest,
+    networkMode: 'always',
+  });
+  const queryClientForNudge = useQueryClient();
+  const dismissNudge = () => {
+    queryClientForNudge.setQueryData(['guestNudgeSnoozed'], true);
+    snoozeGuestNudge().catch(error => console.warn('[게스트] 보관 카드 닫기 저장 실패:', error));
+  };
+  const backup = achievements.data?.input;
+  const showBackup =
+    guest && nudgeSnoozed.data === false && !!backup && backup.totalReps > 0;
   const best = useQuery({
     queryKey: [...queryKeys.pushup.all, 'bestChallengeSet', user?.id],
     queryFn: () => getBestSetBefore(new Date().toISOString(), 'challenge'),
@@ -173,6 +191,15 @@ function HomeScreen(): React.JSX.Element {
           <Text variant="title">오늘 할 운동</Text>
         </View>
         {renderHero()}
+        {showBackup && backup && (
+          <GuestBackupCard
+            totalReps={backup.totalReps}
+            workoutDays={backup.workoutDays}
+            earnedBadges={achievements.data?.earnedCount ?? 0}
+            onLogin={() => navigation.navigate('Login')}
+            onDismiss={dismissNudge}
+          />
+        )}
         {!achievements.isError && (
           <LevelCard
             data={achievements.data}

@@ -13,8 +13,22 @@ import type {Provider} from '../types/auth';
 export const isGuestUser = (user: {is_anonymous?: boolean} | null | undefined): boolean =>
   user?.is_anonymous === true;
 
-/** 익명 계정을 새로 만든다. 실패하면 던진다 (오프라인 등) */
+/**
+ * 익명 계정을 새로 만든다. 실패하면 던진다 (오프라인 등).
+ * 저장된 세션이 있는데 갱신만 실패한 경우(토큰 만료 + 오프라인)에는 새로 만들지 않고 던진다 —
+ * 새 익명 계정이 저장된 세션을 덮어쓰면 그 게스트의 기록을 영영 잃는다. 다시 시도하면 원래 세션이 살아난다.
+ */
 export const signInAsGuest = async (): Promise<void> => {
+  const {
+    data: {session: stored},
+    error: loadError,
+  } = await supabase.auth.getSession();
+  if (stored) {
+    return;
+  }
+  if (loadError) {
+    throw loadError;
+  }
   const {error} = await supabase.auth.signInAnonymously();
   if (error) {
     throw error;

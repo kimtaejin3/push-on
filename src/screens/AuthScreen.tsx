@@ -234,7 +234,7 @@ export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) 
       <ConfirmDialog
         visible={exists !== null}
         title="이미 가입된 계정이에요"
-        message="그 계정으로 로그인하면 지금 기록은 이 계정에 남고, 그 계정의 기록이 보여요."
+        message="그 계정으로 로그인하면 그 계정의 기록이 보여요. 로그인 없이 쌓은 지금 기록은 옮겨지지 않고, 다시 볼 수 없어요."
         confirmLabel="그 계정으로 로그인"
         onConfirm={continueWithExisting}
         onCancel={() => setExists(null)}

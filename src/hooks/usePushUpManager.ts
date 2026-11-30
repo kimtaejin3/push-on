@@ -22,7 +22,12 @@ const readFaceTrackingSupported = (): boolean => {
     return true;
   }
   const constants = PushupManager.getConstants?.() ?? PushupManager;
-  return constants?.faceTrackingSupported !== false;
+  const supported = constants?.faceTrackingSupported;
+  if (typeof supported === 'boolean') {
+    return supported;
+  }
+  // 상수를 못 읽으면(New Arch 호환 계층 등) iPad 는 손으로 세게 둔다. TrueDepth 있는 iPad Pro 도 이 경우엔 손으로 센다
+  return !Platform.isPad;
 };
 export const MANUAL_COUNTING = !readFaceTrackingSupported();
 

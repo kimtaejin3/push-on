@@ -1,4 +1,5 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
 import {ScrollView, StatusBar, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
@@ -89,10 +90,28 @@ const useGuestSession = (isLoggedIn: boolean, loading: boolean) => {
   return {failed: status === 'failed', retry: () => setStatus('idle')};
 };
 
+/**
+ * 앱이 켜진 채로 다른 계정이 되면(게스트가 '이미 가입된 계정'으로 로그인 등) 앞 계정의 캐시를 버리고 다시 받는다.
+ * 쿼리 키 대부분에 계정이 없어, 그대로 두면 앞 계정의 기록·프로필이 보인다. 같은 계정의 토큰 갱신·연결은 건너뛴다.
+ */
+const useResetCacheOnUserChange = (userId: string | null) => {
+  const queryClient = useQueryClient();
+  const previous = useRef(userId);
+  useEffect(() => {
+    if (previous.current && userId && previous.current !== userId) {
+      queryClient.resetQueries();
+    }
+    if (userId) {
+      previous.current = userId;
+    }
+  }, [userId, queryClient]);
+};
+
 // 조건부 네비게이션 컴포넌트
 const ConditionalNavigation = () => {
   const {bottom} = useSafeAreaInsets();
-  const {isLoggedIn, loading} = useSession();
+  const {isLoggedIn, loading, user} = useSession();
+  useResetCacheOnUserChange(user?.id ?? null);
   const guest = useGuestSession(isLoggedIn, loading);
   const {
     ready: profileReady,

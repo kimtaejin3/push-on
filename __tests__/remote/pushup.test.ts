@@ -1,4 +1,4 @@
-import {flushPendingSaves, getSetsInRange, onPendingFlushed, savePushupSession, saveWorkout} from '../../src/remote/pushup';
+import {flushPendingSaves, getDailyLeaderboard, getMonthlyLeaderboard, getSetsInRange, onPendingFlushed, savePushupSession, saveWorkout} from '../../src/remote/pushup';
 import {supabase} from '../../src/lib/supabase';
 import {addPendingSave, loadPendingSaves, removePendingSave} from '../../src/utils/pendingSaves';
 
@@ -318,5 +318,23 @@ describe('saveWorkout / flushPendingSaves', () => {
     mockLoadPending.mockResolvedValue([{userId: 'u1', workout_date: '2026-11-20', created_at: '2026-11-20T10:00:00.000Z', data: {reps: 9, duration_seconds: 20}}]);
     await expect(flushPendingSaves()).resolves.toBe(0);
     expect(insert).not.toHaveBeenCalled();
+  });
+});
+
+describe('리더보드 누적 개수(lifetime_reps)', () => {
+  it('서버가 누적을 주면 숫자로 바꾼다 (BIGINT 문자열 포함)', async () => {
+    mockRpc.mockResolvedValue({
+      data: [{user_id: 'a', nickname: '태태', total_reps: '30', lifetime_reps: '2326'}],
+      error: null,
+    });
+    await expect(getDailyLeaderboard('2026-11-30')).resolves.toEqual([
+      {user_id: 'a', nickname: '태태', total_reps: 30, lifetime_reps: 2326},
+    ]);
+  });
+  it('옛 서버 함수라 누적이 없으면 null (메달을 그리지 않는다)', async () => {
+    mockRpc.mockResolvedValue({data: [{user_id: 'a', nickname: null, total_reps: 5}], error: null});
+    await expect(getMonthlyLeaderboard(2026, 11)).resolves.toEqual([
+      {user_id: 'a', nickname: null, total_reps: 5, lifetime_reps: null},
+    ]);
   });
 });

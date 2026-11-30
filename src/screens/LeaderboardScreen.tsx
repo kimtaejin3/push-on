@@ -1,4 +1,6 @@
 import React, {useState} from 'react';
+import {LevelEmblem} from '../components/features/achievements/LevelEmblem';
+import {levelFor} from '../domain/achievements';
 import {
   FlatList,
   Pressable,
@@ -181,6 +183,8 @@ export default function LeaderboardScreen() {
           const name = item.nickname?.trim() || '익명';
           const initial = Array.from(name)[0].toUpperCase();
           const isMe = item.user_id === user?.id;
+          const level =
+            item.lifetime_reps === null ? null : levelFor(item.lifetime_reps);
           const medal = medals[index];
           const adAfter =
             rank === AD_AFTER_RANK && items.length > AD_AFTER_RANK;
@@ -210,10 +214,18 @@ export default function LeaderboardScreen() {
                 )}
               </View>
               <View style={styles.name}>
-                <Text weight={700}>
+                <Text weight={700} numberOfLines={1}>
                   {name}
                   {isMe ? ' (나)' : ''}
                 </Text>
+                {level && (
+                  <View style={styles.level}>
+                    <LevelEmblem level={level.level} size={18} />
+                    <Text variant="caption" weight={700} color={isMe ? 'active' : 'textMuted'} numberOfLines={1}>
+                      Lv.{level.level} {level.name}
+                    </Text>
+                  </View>
+                )}
               </View>
               <View style={styles.count}>
                 <Text numeric weight={800} style={styles.reps}>
@@ -248,6 +260,7 @@ export default function LeaderboardScreen() {
         <Text variant="label" color="textMuted" style={styles.rules}>
           오늘 탭은 하루 총 개수로 줄 세워요. 한국 시간 0시에 새로 시작해요.
           {'\n'}이번 달 · 올해 탭은 그 기간 합계예요.
+          {'\n'}이름 아래 레벨은 지금까지 한 누적 개수로 정해져요.
         </Text>
         <Button variant="primary" title="알겠어요" onPress={closeRules} />
       </BottomSheet>
@@ -299,7 +312,8 @@ const styles = StyleSheet.create({
   medal: {borderWidth: 2},
   ownAvatar: {backgroundColor: color.activeFill},
   crown: {position: 'absolute', right: -6, top: -8},
-  name: {flex: 1},
+  name: {flex: 1, gap: 2},
+  level: {flexDirection: 'row', alignItems: 'center', gap: 5},
   count: {
     flexDirection: 'row',
     alignItems: 'baseline',

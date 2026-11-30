@@ -558,6 +558,8 @@ export interface LeaderboardItem {
   user_id: string;
   nickname: string | null;
   total_reps: number;
+  /** 지금까지 누적 개수 (레벨 메달용). 서버 함수가 아직 옛 버전이면 null */
+  lifetime_reps: number | null;
 }
 
 // RPC 함수 반환 타입
@@ -565,7 +567,18 @@ interface RpcLeaderboardRow {
   user_id: string;
   nickname: string | null;
   total_reps: number | string; // RPC에서 BIGINT는 string으로 반환될 수 있음
+  lifetime_reps?: number | string | null;
 }
+
+const toLeaderboardItem = (row: RpcLeaderboardRow): LeaderboardItem => ({
+  user_id: row.user_id,
+  nickname: row.nickname || null,
+  total_reps: Number(row.total_reps) || 0,
+  lifetime_reps:
+    row.lifetime_reps === undefined || row.lifetime_reps === null
+      ? null
+      : Number(row.lifetime_reps) || 0,
+});
 
 /**
  * 일일 리더보드 조회
@@ -586,11 +599,7 @@ export const getDailyLeaderboard = async (
 
     const typedData = (data || []) as RpcLeaderboardRow[];
 
-    return typedData.map((row: RpcLeaderboardRow) => ({
-      user_id: row.user_id,
-      nickname: row.nickname || null,
-      total_reps: Number(row.total_reps) || 0,
-    }));
+    return typedData.map(toLeaderboardItem);
   } catch (error) {
     console.error('일일 리더보드 조회 실패:', error);
     throw error;
@@ -618,11 +627,7 @@ export const getMonthlyLeaderboard = async (
 
     const typedData = (data || []) as RpcLeaderboardRow[];
 
-    return typedData.map((row: RpcLeaderboardRow) => ({
-      user_id: row.user_id,
-      nickname: row.nickname || null,
-      total_reps: Number(row.total_reps) || 0,
-    }));
+    return typedData.map(toLeaderboardItem);
   } catch (error) {
     console.error('월간 리더보드 조회 실패:', error);
     throw error;
@@ -648,11 +653,7 @@ export const getYearlyLeaderboard = async (
 
     const typedData = (data || []) as RpcLeaderboardRow[];
 
-    return typedData.map((row: RpcLeaderboardRow) => ({
-      user_id: row.user_id,
-      nickname: row.nickname || null,
-      total_reps: Number(row.total_reps) || 0,
-    }));
+    return typedData.map(toLeaderboardItem);
   } catch (error) {
     console.error('연간 리더보드 조회 실패:', error);
     throw error;

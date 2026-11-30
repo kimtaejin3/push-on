@@ -89,7 +89,7 @@ export function ResultLayout({
   }, [singleSet]);
   const hasReps = results.some(reps => reps > 0);
   const enabled = !!user?.id && hasReps;
-  // 한 번에 몇 개(챌린지·테스트)는 같은 모드끼리, 세트 운동은 모든 운동의 한 세트와 비교한다 — 운동 중 축하와 같은 기준
+  // 한 번에 몇 개(챌린지·테스트)는 둘을 합친 한 번에 최대끼리, 세트 운동은 모든 운동의 한 세트와 비교한다 — 운동 중 축하와 같은 기준
   const bestMode = singleSet ? mode : undefined;
   const previous = useQuery({
     queryKey: [...queryKeys.pushup.all, 'previousWorkoutTotal', user?.id, mode, beforeIso],

@@ -17,6 +17,7 @@ const beforeIso = '2026-11-21T10:00:00.000Z';
 const lookup = {
   select: jest.fn().mockReturnThis(),
   eq: jest.fn().mockReturnThis(),
+  in: jest.fn().mockReturnThis(),
   lt: jest.fn().mockReturnThis(),
   order: jest.fn().mockReturnThis(),
   limit: jest.fn().mockReturnThis(),
@@ -99,14 +100,25 @@ describe('getBestSetBefore', () => {
     expect(lookup.order).toHaveBeenCalledWith('reps', {ascending: false});
     expect(lookup.limit).toHaveBeenCalledWith(1);
   });
-  it('모드를 지정하면 해당 모드에서만 최고 횟수를 조회한다', async () => {
-    lookup.maybeSingle.mockResolvedValue({data: {reps: 41}, error: null});
+  it.each(['challenge', 'program_test'] as const)(
+    '한 번에 최대(%s)는 챌린지·100개 테스트 기록을 함께 비교한다',
+    async mode => {
+      lookup.maybeSingle.mockResolvedValue({data: {reps: 62}, error: null});
 
-    await expect(getBestSetBefore(beforeIso, 'challenge')).resolves.toBe(41);
+      await expect(getBestSetBefore(beforeIso, mode)).resolves.toBe(62);
+      expect(lookup.eq.mock.calls).toEqual([['user_id', 'u1']]);
+      expect(lookup.in).toHaveBeenCalledWith('mode', ['challenge', 'program_test']);
+    },
+  );
+  it('세트 운동 모드를 지정하면 그 모드에서만 조회한다', async () => {
+    lookup.maybeSingle.mockResolvedValue({data: {reps: 20}, error: null});
+
+    await expect(getBestSetBefore(beforeIso, 'program')).resolves.toBe(20);
     expect(lookup.eq.mock.calls).toEqual([
       ['user_id', 'u1'],
-      ['mode', 'challenge'],
+      ['mode', 'program'],
     ]);
+    expect(lookup.in).not.toHaveBeenCalled();
   });
 });
 

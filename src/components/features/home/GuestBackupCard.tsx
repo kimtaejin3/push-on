@@ -19,8 +19,8 @@ interface GuestBackupCardProps {
  */
 export function GuestBackupCard({totalReps, workoutDays, earnedBadges, onLogin, onDismiss}: GuestBackupCardProps) {
   const pieces = [
-    `${workoutDays}일`,
-    `${totalReps.toLocaleString()}개`,
+    `${workoutDays}일 운동`,
+    `누적 ${totalReps.toLocaleString()}개`,
     ...(earnedBadges > 0 ? [`배지 ${earnedBadges}개`] : []),
   ];
   return (
@@ -31,8 +31,11 @@ export function GuestBackupCard({totalReps, workoutDays, earnedBadges, onLogin, 
         </View>
         <View style={styles.flex}>
           <Text weight={800}>기록을 계정에 보관하세요</Text>
+          <Text variant="caption" weight={700} color="record">
+            {pieces.join(' · ')}
+          </Text>
           <Text variant="caption" color="textMuted">
-            {pieces.join(' · ')}가 아직 이 폰에만 연결돼 있어요. 앱을 지우거나 폰을 바꾸면 다시 볼 수 없어요.
+            로그인하지 않으면 앱을 지우거나 폰을 바꿀 때 이 기록이 사라져요.
           </Text>
         </View>
         <Pressable

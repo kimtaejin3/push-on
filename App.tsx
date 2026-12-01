@@ -11,6 +11,7 @@ import {useReminderSync} from './src/hooks/useReminderSync';
 import {StreakCelebrationProvider} from './src/components/features/streak/StreakCelebrationProvider';
 import {AdExitFlowProvider} from './src/components/features/ads/AdExitFlowProvider';
 import {AchievementCelebrationProvider} from './src/components/features/achievements/AchievementCelebrationProvider';
+import {GuestLoginPromptProvider} from './src/components/features/account/GuestLoginPromptProvider';
 import {useAds} from './src/hooks/useAds';
 import {useAdConfigRefresh} from './src/hooks/useAdConfigRefresh';
 import {loadConsentFlowDone} from './src/utils/adsConsent';
@@ -149,9 +150,11 @@ function App(): React.JSX.Element {
           <SafeAreaProvider>
             <StreakCelebrationProvider>
               <AchievementCelebrationProvider>
-                <AdExitFlowProvider>
-                  <AppNavigation />
-                </AdExitFlowProvider>
+                <GuestLoginPromptProvider>
+                  <AdExitFlowProvider>
+                    <AppNavigation />
+                  </AdExitFlowProvider>
+                </GuestLoginPromptProvider>
               </AchievementCelebrationProvider>
             </StreakCelebrationProvider>
           </SafeAreaProvider>

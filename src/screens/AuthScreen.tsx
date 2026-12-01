@@ -1,53 +1,14 @@
-import React, {useRef, useState} from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import React from 'react';
+import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {CircleAlert, Info} from 'lucide-react-native';
-// 소셜 로그인 로고는 각 사의 브랜드 정책 때문에 디자인 시안 대신 기존 로고를 쓴다
-// (apple.svg·kakao.svg 는 Font Awesome Free 5 아이콘, CC BY 4.0)
-import AppleLogo from '../assets/svgs/apple.svg';
-import KakaoLogo from '../assets/svgs/kakao.svg';
-import GoogleLogo from '../assets/svgs/google.svg';
+import {SocialLoginButtons} from '../components/features/account/SocialLoginButtons';
 import {Text} from '../components/ui/Text';
 import {Button} from '../components/ui/Button';
 import {ScreenHeader} from '../components/ui/ScreenHeader';
-import {ConfirmDialog} from '../components/ui/feedback/ConfirmDialog';
 import {useToast} from '../components/ui/feedback/ToastProvider';
-import {useAuth, type SignInResult} from '../hooks/useAuth';
 import {useAchievements} from '../hooks/useAchievements';
 import {LevelEmblem} from '../components/features/achievements/LevelEmblem';
 import {color, layout, radius, space} from '../theme';
-import type {Provider} from '../types/auth';
-
-const buttons = [
-  {
-    provider: 'apple',
-    name: 'Apple',
-    title: 'Apple로 계속하기',
-    logo: AppleLogo,
-    logoColor: '#000000',
-  },
-  {
-    provider: 'kakao',
-    name: '카카오',
-    title: '카카오로 계속하기',
-    logo: KakaoLogo,
-    logoColor: '#000000',
-  },
-  {
-    provider: 'google',
-    name: 'Google',
-    title: 'Google로 계속하기',
-    logo: GoogleLogo,
-    logoColor: undefined,
-  },
-] as const;
 
 interface AuthScreenProps {
   /** 게스트 계정을 못 만들어 이 화면이 앱 첫 화면으로 뜬 경우(오프라인 등) 다시 시도 */
@@ -66,14 +27,7 @@ interface AuthScreenProps {
  * - 앱 첫 화면: 게스트 계정을 만들지 못했을 때(오프라인) 다시 시도하거나 바로 로그인한다.
  */
 export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) {
-  const {signInWithProvider, isLoading} = useAuth();
   const toast = useToast();
-  const [activeProvider, setActiveProvider] = useState<Provider | null>(null);
-  const [hasError, setHasError] = useState(false);
-  const [googleUnavailable, setGoogleUnavailable] = useState(false);
-  // 연결하려던 소셜 계정이 이미 다른 계정에 쓰이는 경우의 이어서 로그인
-  const [exists, setExists] = useState<Extract<SignInResult, {status: 'exists'}> | null>(null);
-  const signingIn = useRef(false);
   const isRoute = navigation !== undefined;
   const {data: achievements} = useAchievements();
   const kept = achievements && achievements.input.totalReps > 0 ? achievements : null;
@@ -82,48 +36,6 @@ export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) 
     if (navigation?.canGoBack()) {
       navigation.goBack();
       toast.show('로그인했어요. 이제 기록이 계정에 안전하게 보관돼요');
-    }
-  };
-
-  const handleSignIn = async (provider: Provider) => {
-    if (signingIn.current) {
-      return;
-    }
-    signingIn.current = true;
-    setActiveProvider(provider);
-    setHasError(false);
-
-    try {
-      const result = await signInWithProvider(provider);
-      if (result.status === 'success') {
-        finish();
-      } else if (result.status === 'exists') {
-        setExists(result);
-      } else if (result.status === 'failed') {
-        if (result.reason === 'play-services-unavailable') {
-          setGoogleUnavailable(true);
-        } else {
-          setHasError(true);
-        }
-      }
-    } finally {
-      signingIn.current = false;
-      setActiveProvider(null);
-    }
-  };
-
-  const continueWithExisting = async () => {
-    const pending = exists;
-    setExists(null);
-    if (!pending) {
-      return;
-    }
-    try {
-      await pending.continueSignIn();
-      finish();
-    } catch (error) {
-      console.error('기존 계정 로그인 실패:', error);
-      setHasError(true);
     }
   };
 
@@ -191,63 +103,7 @@ export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) 
         </View>
         )}
 
-        <View style={styles.buttons}>
-          {googleUnavailable && (
-            <View
-              accessibilityRole="alert"
-              style={[styles.notice, styles.warning]}>
-              <Info size={16} color={color.record} accessible={false} />
-              <Text variant="caption" style={styles.noticeText}>
-                이 기기에서는 Google 로그인을 쓸 수 없어요. 카카오로 시작해
-                주세요
-              </Text>
-            </View>
-          )}
-          {hasError && (
-            <View
-              accessibilityRole="alert"
-              style={[styles.notice, styles.error]}>
-              <CircleAlert size={16} color={color.alert} accessible={false} />
-              <Text variant="caption" style={styles.noticeText}>
-                로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요
-              </Text>
-            </View>
-          )}
-          {buttons.map(({provider, name, title, logo: Logo, logoColor}) => {
-            if (provider === 'apple' && Platform.OS !== 'ios') {
-              return null;
-            }
-            const busy = provider === activeProvider;
-            const disabled =
-              activeProvider !== null ||
-              isLoading ||
-              (provider === 'google' && googleUnavailable);
-            const tint = provider === 'google' ? 'text' : 'onAccent';
-
-            return (
-              <Pressable
-                key={provider}
-                accessibilityRole="button"
-                accessibilityState={{disabled, busy}}
-                disabled={disabled}
-                onPress={() => handleSignIn(provider)}
-                style={({pressed}) => [
-                  styles.button,
-                  styles[provider],
-                  (pressed || (disabled && !busy)) && styles.dimmed,
-                ]}>
-                {busy ? (
-                  <ActivityIndicator size="small" color={color[tint]} />
-                ) : (
-                  <Logo width={20} height={20} color={logoColor} />
-                )}
-                <Text color={tint} weight={700}>
-                  {busy ? `${name}로 로그인 중…` : title}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <SocialLoginButtons onSignedIn={finish} />
 
         <View style={styles.footer}>
           <Text variant="caption" color="textMuted">
@@ -276,14 +132,6 @@ export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) 
           )}
         </View>
       </ScrollView>
-      <ConfirmDialog
-        visible={exists !== null}
-        title="이미 가입된 계정이에요"
-        message="그 계정으로 로그인하면 그 계정의 기록이 보여요. 로그인 없이 쌓은 지금 기록은 옮겨지지 않고, 다시 볼 수 없어요."
-        confirmLabel="그 계정으로 로그인"
-        onConfirm={continueWithExisting}
-        onCancel={() => setExists(null)}
-      />
     </SafeAreaView>
   );
 }
@@ -302,35 +150,6 @@ const styles = StyleSheet.create({
   heroNumber: {fontSize: 168, lineHeight: 174},
   subtitle: {marginTop: space[12], lineHeight: 22},
   guest: {marginTop: space[24], gap: space[12]},
-  buttons: {gap: 10},
-  button: {
-    minHeight: layout.primaryButtonHeight,
-    paddingHorizontal: space[12],
-    paddingVertical: space[8],
-    borderRadius: radius.m,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space[8],
-  },
-  apple: {backgroundColor: color.onBrand},
-  kakao: {backgroundColor: '#FEE500'},
-  google: {
-    backgroundColor: color.surface2,
-    borderColor: color.border,
-    borderWidth: 1,
-  },
-  dimmed: {opacity: 0.4},
-  notice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[8],
-    borderRadius: radius.m,
-    padding: space[12],
-  },
-  noticeText: {flex: 1},
-  warning: {backgroundColor: `${color.record}1F`},
-  error: {backgroundColor: `${color.alert}1F`},
   footer: {alignItems: 'center', gap: space[4]},
   links: {flexDirection: 'row', alignItems: 'center', gap: 6},
   link: {textDecorationLine: 'underline'},

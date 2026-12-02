@@ -5,7 +5,6 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {AdReportSheet} from '../components/features/ads/AdReportSheet';
-import {useTrackingPrePrompt} from '../components/features/ads/AdExitFlowProvider';
 import {Row} from '../components/ui/Row';
 import {Text} from '../components/ui/Text';
 import {Toggle} from '../components/ui/Toggle';
@@ -115,7 +114,6 @@ function ProSection() {
 /** 광고 동의·추적 허용·신고 방법. 서버에서 광고를 끈 동안에는 섹션 전체를 그리지 않는다 */
 function AdsPrivacySection() {
   const {serverAdsEnabled} = useAds();
-  const showPrePrompt = useTrackingPrePrompt();
   const [privacyOptions, setPrivacyOptions] = useState(false);
   const [tracking, setTracking] = useState<TrackingStatus>('unavailable');
   const [reportVisible, setReportVisible] = useState(false);
@@ -152,13 +150,13 @@ function AdsPrivacySection() {
       });
       return;
     }
-    // 연타로 사전 안내·ATT 창이 두 번 뜨지 않게 막는다
+    // 연타로 ATT 창이 두 번 뜨지 않게 막는다
     if (requesting.current) {
       return;
     }
     requesting.current = true;
     try {
-      setTracking(await requestTracking(showPrePrompt));
+      setTracking(await requestTracking());
     } finally {
       requesting.current = false;
     }

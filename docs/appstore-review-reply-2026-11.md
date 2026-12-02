@@ -26,7 +26,7 @@ Thank you for the review. We have addressed all three items in version 1.9.0.
 
 **2. Guideline 2.1 – App Tracking Transparency**
 
-Previously the ATT request appeared after the first completed workout, which cannot be reached on iPad (no TrueDepth camera). In 1.9.0 the ATT request is shown right after the first launch, before any ad is requested, preceded by a short explanation screen. Until the user allows tracking, only non-personalized ads are requested. A screen recording from a physical device (fresh install → explanation → ATT prompt → home) is attached.
+Previously the ATT request appeared after the first completed workout, which cannot be reached on iPad (no TrueDepth camera). In 1.9.0 the system ATT prompt is shown immediately on first launch, before any ad is requested (no custom screen in front of it). Until the user allows tracking, only non-personalized ads are requested. A screen recording from a physical device (fresh install → ATT prompt → home) is attached.
 
 **3. Guideline 5.1.1(v) – Registration**
 

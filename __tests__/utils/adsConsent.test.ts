@@ -46,16 +46,12 @@ const setOS = (os: 'ios' | 'android') => jest.replaceProperty(Platform, 'OS', os
 
 describe('adsConsent', () => {
   let calls: string[];
-  let prePrompt: jest.Mock;
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.restoreAllMocks();
     resetAdsConsentForTest();
     calls = [];
-    prePrompt = jest.fn(async () => {
-      calls.push('prePrompt');
-    });
     mockCheck.mockResolvedValue(RESULTS.DENIED); // 이 라이브러리에서 DENIED = 아직 안 물어봄
     mockRequest.mockImplementation(async () => {
       calls.push('request');
@@ -71,24 +67,22 @@ describe('adsConsent', () => {
     setOS('ios');
   });
 
-  it('iOS 에서 아직 안 물어봤으면 사전 안내 → ATT 요청 → UMP 순서로 돈다', async () => {
-    await runConsentFlow(prePrompt);
-    expect(calls).toEqual(['prePrompt', 'request', 'gatherConsent']);
+  it('iOS 에서 아직 안 물어봤으면 사전 안내 없이 바로 ATT 요청 → UMP 순서로 돈다', async () => {
+    await runConsentFlow();
+    expect(calls).toEqual(['request', 'gatherConsent']);
     expect(isConsentFlowDone()).toBe(true);
   });
 
   it('iOS 에서 이미 정했으면 사전 안내 없이 UMP 만', async () => {
     mockCheck.mockResolvedValue(RESULTS.BLOCKED);
-    await runConsentFlow(prePrompt);
-    expect(prePrompt).not.toHaveBeenCalled();
+    await runConsentFlow();
     expect(mockRequest).not.toHaveBeenCalled();
     expect(calls).toEqual(['gatherConsent']);
   });
 
   it('Android 는 사전 안내·ATT 없이 UMP 만', async () => {
     setOS('android');
-    await runConsentFlow(prePrompt);
-    expect(prePrompt).not.toHaveBeenCalled();
+    await runConsentFlow();
     expect(mockCheck).not.toHaveBeenCalled();
     expect(mockRequest).not.toHaveBeenCalled();
     expect(calls).toEqual(['gatherConsent']);
@@ -96,39 +90,36 @@ describe('adsConsent', () => {
 
   it('gatherConsent 가 실패해도 흐름을 끝내고 완료로 남긴다', async () => {
     mockGather.mockRejectedValue(new Error('network'));
-    await expect(runConsentFlow(prePrompt)).resolves.toBeUndefined();
+    await expect(runConsentFlow()).resolves.toBeUndefined();
     expect(isConsentFlowDone()).toBe(true);
     expect(mockSetItem).toHaveBeenCalledWith(CONSENT_FLOW_DONE_STORAGE_KEY, '1');
   });
 
   it('ATT 요청이 실패해도 throw 하지 않고 UMP 까지 간다', async () => {
     mockRequest.mockRejectedValue(new Error('native'));
-    await expect(runConsentFlow(prePrompt)).resolves.toBeUndefined();
+    await expect(runConsentFlow()).resolves.toBeUndefined();
     expect(mockGather).toHaveBeenCalledTimes(1);
     expect(isConsentFlowDone()).toBe(true);
   });
 
   it('이미 끝났으면 다시 돌지 않는다', async () => {
-    await runConsentFlow(prePrompt);
-    await runConsentFlow(prePrompt);
-    expect(prePrompt).toHaveBeenCalledTimes(1);
+    await runConsentFlow();
+    await runConsentFlow();
     expect(mockGather).toHaveBeenCalledTimes(1);
   });
 
   it('저장소에 완료로 남아 있으면 다시 돌지 않는다', async () => {
     mockGetItem.mockResolvedValue('1');
-    await runConsentFlow(prePrompt);
-    expect(prePrompt).not.toHaveBeenCalled();
+    await runConsentFlow();
     expect(mockGather).not.toHaveBeenCalled();
     expect(isConsentFlowDone()).toBe(true);
   });
 
   it('동시에 두 번 불러도 사전 안내는 한 번', async () => {
-    const a = runConsentFlow(prePrompt);
-    const b = runConsentFlow(prePrompt);
+    const a = runConsentFlow();
+    const b = runConsentFlow();
     expect(a).toBe(b);
     await Promise.all([a, b]);
-    expect(prePrompt).toHaveBeenCalledTimes(1);
     expect(mockRequest).toHaveBeenCalledTimes(1);
     expect(mockGather).toHaveBeenCalledTimes(1);
   });
@@ -136,7 +127,7 @@ describe('adsConsent', () => {
   it('완료되면 구독자에게 알린다', async () => {
     const listener = jest.fn();
     const unsubscribe = subscribeConsentFlowDone(listener);
-    await runConsentFlow(prePrompt);
+    await runConsentFlow();
     expect(listener).toHaveBeenCalledWith(true);
     unsubscribe();
   });
@@ -144,7 +135,7 @@ describe('adsConsent', () => {
   it('구독을 끊으면 알리지 않는다', async () => {
     const listener = jest.fn();
     subscribeConsentFlowDone(listener)();
-    await runConsentFlow(prePrompt);
+    await runConsentFlow();
     expect(listener).not.toHaveBeenCalled();
   });
 
@@ -184,7 +175,7 @@ describe('adsConsent', () => {
     it('Android 는 unavailable', async () => {
       setOS('android');
       await expect(getTrackingStatus()).resolves.toBe('unavailable');
-      await expect(requestTracking(prePrompt)).resolves.toBe('unavailable');
+      await expect(requestTracking()).resolves.toBe('unavailable');
       expect(mockCheck).not.toHaveBeenCalled();
     });
 
@@ -193,26 +184,24 @@ describe('adsConsent', () => {
       await expect(getTrackingStatus()).resolves.toBe('unavailable');
     });
 
-    it('아직 안 물어봤으면 사전 안내 뒤 요청하고 결과를 돌려준다', async () => {
+    it('아직 안 물어봤으면 바로 요청하고 결과를 돌려준다', async () => {
       mockRequest.mockImplementation(async () => {
         calls.push('request');
         return RESULTS.BLOCKED;
       });
-      await expect(requestTracking(prePrompt)).resolves.toBe('denied');
-      expect(calls).toEqual(['prePrompt', 'request']);
+      await expect(requestTracking()).resolves.toBe('denied');
+      expect(calls).toEqual(['request']);
     });
 
     it('이미 정했으면 묻지 않고 지금 상태를 돌려준다', async () => {
       mockCheck.mockResolvedValue(RESULTS.GRANTED);
-      await expect(requestTracking(prePrompt)).resolves.toBe('authorized');
-      expect(prePrompt).not.toHaveBeenCalled();
+      await expect(requestTracking()).resolves.toBe('authorized');
       expect(mockRequest).not.toHaveBeenCalled();
     });
 
-    it('사전 안내가 실패하면 ATT 창을 띄우지 않고 throw 하지 않는다', async () => {
-      prePrompt.mockRejectedValue(new Error('ui'));
-      await expect(requestTracking(prePrompt)).resolves.toBe('unavailable');
-      expect(mockRequest).not.toHaveBeenCalled();
+    it('ATT 요청이 실패해도 throw 하지 않는다', async () => {
+      mockRequest.mockRejectedValue(new Error('native'));
+      await expect(requestTracking()).resolves.toBe('unavailable');
     });
   });
 

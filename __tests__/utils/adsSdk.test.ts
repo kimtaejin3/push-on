@@ -46,7 +46,7 @@ describe('adsSdk', () => {
     await expect(initializeAdsSdk()).resolves.toBe(false);
     expect(mockInitialize).not.toHaveBeenCalled();
 
-    await runConsentFlow(async () => {});
+    await runConsentFlow();
 
     await expect(initializeAdsSdk()).resolves.toBe(true);
     expect(mockInitialize).toHaveBeenCalledTimes(1);

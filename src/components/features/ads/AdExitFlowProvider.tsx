@@ -1,5 +1,4 @@
 import React, {createContext, useCallback, useContext, useRef, useState, type ReactNode} from 'react';
-import {Platform} from 'react-native';
 import {StackActions} from '@react-navigation/native';
 import {
   getLatestAdConfig,
@@ -16,7 +15,6 @@ import {useAchievementCelebration} from '../achievements/AchievementCelebrationP
 import {useGuestLoginPrompt} from '../account/GuestLoginPromptProvider';
 import {useToast} from '../../ui/feedback/ToastProvider';
 import {SavingOverlay} from './SavingOverlay';
-import {TrackingPrePrompt} from './TrackingPrePrompt';
 
 export type ResultExit = {
   reps: number;
@@ -28,7 +26,6 @@ export type ResultExit = {
 };
 
 const ResultExitContext = createContext<((exit: ResultExit) => void) | null>(null);
-const TrackingPrePromptContext = createContext<(() => Promise<void>) | null>(null);
 
 export function useResultExit(): (exit: ResultExit) => void {
   const exit = useContext(ResultExitContext);
@@ -36,14 +33,6 @@ export function useResultExit(): (exit: ResultExit) => void {
     throw new Error('useResultExit는 AdExitFlowProvider 안에서 사용해야 해요.');
   }
   return exit;
-}
-
-export function useTrackingPrePrompt(): () => Promise<void> {
-  const showPrePrompt = useContext(TrackingPrePromptContext);
-  if (!showPrePrompt) {
-    throw new Error('useTrackingPrePrompt는 AdExitFlowProvider 안에서 사용해야 해요.');
-  }
-  return showPrePrompt;
 }
 
 const MIN_SAVING_MS = 500;
@@ -57,35 +46,6 @@ export function AdExitFlowProvider({children}: {children: ReactNode}) {
   const {recordWorkout, recordTestDay} = useAds();
   const inFlight = useRef(false);
   const [saving, setSaving] = useState<ResultExit | null>(null);
-
-  const [prePromptVisible, setPrePromptVisible] = useState(false);
-  const pendingPrompt = useRef<{promise: Promise<void>; resolve: () => void} | null>(null);
-  const showPrePrompt = useCallback(() => {
-    if (pendingPrompt.current) {
-      return pendingPrompt.current.promise;
-    }
-    let resolve = () => {};
-    const promise = new Promise<void>(done => {
-      resolve = done;
-    });
-    pendingPrompt.current = {promise, resolve};
-    setPrePromptVisible(true);
-    return promise;
-  }, []);
-
-  const finishPrePrompt = () => {
-    const pending = pendingPrompt.current;
-    pendingPrompt.current = null;
-    pending?.resolve();
-  };
-
-  const continuePrePrompt = () => {
-    setPrePromptVisible(false);
-    // iOS 에서는 모달이 닫힌 뒤에 시스템 ATT 창을 띄운다
-    if (Platform.OS !== 'ios') {
-      finishPrePrompt();
-    }
-  };
 
   const exit = useCallback((result: ResultExit) => {
     if (inFlight.current) {
@@ -139,7 +99,7 @@ export function AdExitFlowProvider({children}: {children: ReactNode}) {
           return;
         }
         if (!isConsentFlowDone()) {
-          await runConsentFlow(showPrePrompt);
+          await runConsentFlow();
         }
         const config = getLatestAdConfig();
         if (!config?.adsEnabled) {
@@ -170,19 +130,12 @@ export function AdExitFlowProvider({children}: {children: ReactNode}) {
       console.warn('[광고] 결과 축하 처리 실패:', error);
       finish();
     }
-  }, [celebrateThen, celebrateAchievementsThen, promptGuestLoginThen, recordWorkout, recordTestDay, showPrePrompt, showToast]);
+  }, [celebrateThen, celebrateAchievementsThen, promptGuestLoginThen, recordWorkout, recordTestDay, showToast]);
 
   return (
     <ResultExitContext.Provider value={exit}>
-      <TrackingPrePromptContext.Provider value={showPrePrompt}>
-        {children}
-        {saving && <SavingOverlay reps={saving.reps} detail={saving.detail} queued={saving.queued} />}
-        <TrackingPrePrompt
-          visible={prePromptVisible}
-          onContinue={continuePrePrompt}
-          onDismiss={finishPrePrompt}
-        />
-      </TrackingPrePromptContext.Provider>
+      {children}
+      {saving && <SavingOverlay reps={saving.reps} detail={saving.detail} queued={saving.queued} />}
     </ResultExitContext.Provider>
   );
 }

@@ -1,14 +1,11 @@
 import React from 'react';
-import {Modal, Platform} from 'react-native';
 import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 import {StackActions} from '@react-navigation/native';
 import {
   AdExitFlowProvider,
   useResultExit,
-  useTrackingPrePrompt,
   type ResultExit,
 } from '../../src/components/features/ads/AdExitFlowProvider';
-import {Button} from '../../src/components/ui/Button';
 import {Text} from '../../src/components/ui/Text';
 import {navigationRef} from '../../src/navigations/navigationRef';
 
@@ -19,7 +16,7 @@ const mockRecordTestDay = jest.fn<Promise<void>, []>();
 const mockPrepare = jest.fn();
 const mockWait = jest.fn<Promise<boolean>, [number]>();
 const mockShow = jest.fn<Promise<void>, [unknown]>();
-const mockConsent = jest.fn<Promise<void>, [() => Promise<void>]>();
+const mockConsent = jest.fn<Promise<void>, []>();
 const mockConsentDone = jest.fn();
 const mockConfig = jest.fn();
 
@@ -48,7 +45,7 @@ jest.mock('../../src/hooks/useAds', () => ({
 }));
 jest.mock('../../src/utils/adsConsent', () => ({
   isConsentFlowDone: () => mockConsentDone(),
-  runConsentFlow: (prePrompt: () => Promise<void>) => mockConsent(prePrompt),
+  runConsentFlow: () => mockConsent(),
 }));
 jest.mock('@react-navigation/native', () => ({
   createNavigationContainerRef: () => ({isReady: () => true, dispatch: jest.fn()}),
@@ -57,12 +54,10 @@ jest.mock('@react-navigation/native', () => ({
 
 let renderer: ReactTestRenderer;
 let exit: ReturnType<typeof useResultExit>;
-let showPrePrompt: ReturnType<typeof useTrackingPrePrompt>;
 const go = jest.fn();
 
 function Probe() {
   exit = useResultExit();
-  showPrePrompt = useTrackingPrePrompt();
   return null;
 }
 
@@ -123,7 +118,7 @@ it('첫 결과면 동의 흐름 → 저장 중 → 이동 순서', async () => {
   mockConsent.mockReturnValueOnce(new Promise(resolve => {finishConsent = resolve;}));
 
   await act(async () => leave({queued: true, detail: '3주차 Day 2'}));
-  expect(mockConsent).toHaveBeenCalledWith(showPrePrompt);
+  expect(mockConsent).toHaveBeenCalledWith();
   expect(mockPrepare).not.toHaveBeenCalled();
   expect(savingText('오늘 기록 저장 대기')).toBeUndefined();
   expect(go).not.toHaveBeenCalled();
@@ -226,26 +221,3 @@ it('전면 오류가 나도 한 번 이동한다', async () => {
   }
 });
 
-it('사전 안내는 뒤로가기를 무시하고 iOS 모달이 닫힌 뒤 ATT 요청을 이어간다', async () => {
-  const originalOS = Platform.OS;
-  Platform.OS = 'ios';
-  try {
-    const continued = jest.fn();
-    act(() => {
-      showPrePrompt().then(continued);
-    });
-    const modal = renderer.root.findByType(Modal);
-    act(() => modal.props.onRequestClose());
-    expect(modal.props.visible).toBe(true);
-    expect(continued).not.toHaveBeenCalled();
-    const button = renderer.root.findByType(Button);
-    expect(button.props.title).toBe('계속');
-    await act(async () => button.props.onPress());
-    expect(modal.props.visible).toBe(false);
-    expect(continued).not.toHaveBeenCalled();
-    await act(async () => modal.props.onDismiss());
-    expect(continued).toHaveBeenCalledTimes(1);
-  } finally {
-    Platform.OS = originalOS;
-  }
-});

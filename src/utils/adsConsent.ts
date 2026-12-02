@@ -61,12 +61,10 @@ export const getTrackingStatus = async (): Promise<TrackingStatus> => {
 };
 
 /**
- * iOS 에서 아직 안 물어봤으면 사전 안내를 보여 준 뒤 시스템 ATT 창을 띄운다.
+ * iOS 에서 아직 안 물어봤으면 시스템 ATT 창을 바로 띄운다 (사전 안내 화면 없음 — 첫 실행 마찰을 줄이고 심사관이 바로 보게).
  * 이미 정했으면 묻지 않고 지금 상태를 돌려준다. Android 는 'unavailable'. 어떤 실패도 던지지 않는다.
  */
-export const requestTracking = async (
-  showPrePrompt: () => Promise<void>,
-): Promise<TrackingStatus> => {
+export const requestTracking = async (): Promise<TrackingStatus> => {
   if (Platform.OS !== 'ios') {
     return 'unavailable';
   }
@@ -75,7 +73,6 @@ export const requestTracking = async (
     if (status !== 'not-determined') {
       return status;
     }
-    await showPrePrompt();
     return toTrackingStatus(await request(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY));
   } catch (error) {
     console.warn('[광고] 추적 허용 요청 실패:', error);
@@ -108,11 +105,11 @@ export const subscribeConsentFlowDone = (listener: (done: boolean) => void): (()
 
 /**
  * 첫 결과 화면을 떠날 때 한 번 도는 동의 흐름.
- * iOS 이고 아직 안 물어봤으면 사전 안내 → ATT 창, 그다음 UMP(필요한 지역에서만 양식이 뜬다).
+ * iOS 이고 아직 안 물어봤으면 ATT 창, 그다음 UMP(필요한 지역에서만 양식이 뜬다).
  * 끝나면 완료로 저장하고 구독자에게 알린다. 이미 끝났으면 아무것도 하지 않고,
  * 동시에 여러 번 불리면 같은 프라미스를 돌려준다. 어떤 실패도 던지지 않는다.
  */
-export const runConsentFlow = (showPrePrompt: () => Promise<void>): Promise<void> => {
+export const runConsentFlow = (): Promise<void> => {
   if (done) {
     return Promise.resolve();
   }
@@ -123,7 +120,7 @@ export const runConsentFlow = (showPrePrompt: () => Promise<void>): Promise<void
         if (await loadConsentFlowDone()) {
           return;
         }
-        await requestTracking(showPrePrompt);
+        await requestTracking();
         try {
           // EEA·영국 등 동의가 필요한 지역에서만 양식이 뜬다. 한국 사용자에게는 보이지 않는다
           await AdsConsent.gatherConsent();

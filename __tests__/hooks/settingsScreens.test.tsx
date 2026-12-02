@@ -29,7 +29,6 @@ jest.mock('../../src/utils/adsConsent', () => ({
   showPrivacyOptions: jest.fn(),
 }));
 jest.mock('../../src/components/features/ads/AdExitFlowProvider', () => ({
-  useTrackingPrePrompt: () => jest.fn(),
 }));
 
 const mockToast = jest.fn();

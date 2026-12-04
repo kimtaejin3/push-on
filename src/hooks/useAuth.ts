@@ -9,6 +9,7 @@ import {appleAuth} from '@invertase/react-native-apple-authentication';
 import {Provider} from '../types/auth';
 import {linkAppleToken} from '../remote/apple';
 import {isGuestUser, linkIdTokenToGuest} from '../remote/guest';
+import {guestHasRecords} from '../remote/guestRecords';
 
 type SignInFailure = {
   status: 'failed';
@@ -36,6 +37,7 @@ const signInWithToken = async (provider: Provider, token: string, nonce?: string
 /**
  * 게스트(익명)면 지금 계정에 소셜 계정을 연결하고(기록 유지), 아니면 그 계정으로 로그인한다.
  * 이미 다른 계정에 쓰이는 소셜 계정이면 'exists' 를 돌려 호출한 쪽이 확인 뒤 로그인하게 한다.
+ * 게스트에게 잃을 기록이 없으면 묻지 않고 바로 그 계정으로 로그인한다.
  */
 const authenticate = async (
   provider: Provider,
@@ -53,13 +55,15 @@ const authenticate = async (
       return {status: 'success'};
     }
     if (linked.status === 'exists') {
-      return {
-        status: 'exists',
-        continueSignIn: async () => {
-          await signInWithToken(provider, token, nonce);
-          await afterSignIn?.();
-        },
+      const continueSignIn = async () => {
+        await signInWithToken(provider, token, nonce);
+        await afterSignIn?.();
       };
+      if (session && !(await guestHasRecords(session.user.id))) {
+        await continueSignIn();
+        return {status: 'success'};
+      }
+      return {status: 'exists', continueSignIn};
     }
     throw linked.error;
   }

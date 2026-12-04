@@ -15,6 +15,10 @@ jest.mock('../../src/remote/guest', () => ({
   isGuestUser: (user?: {is_anonymous?: boolean}) => user?.is_anonymous === true,
   linkIdTokenToGuest: (...args: unknown[]) => mockLinkGuest(...args),
 }));
+const mockHasRecords = jest.fn();
+jest.mock('../../src/remote/guestRecords', () => ({
+  guestHasRecords: (...args: unknown[]) => mockHasRecords(...args),
+}));
 jest.mock('@invertase/react-native-apple-authentication', () => ({
   appleAuth: {
     performRequest: jest.fn(),
@@ -51,6 +55,7 @@ describe('useAuth 애플 로그인', () => {
     jest.clearAllMocks();
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(console, 'warn').mockImplementation(() => {});
+    mockHasRecords.mockResolvedValue(true);
     mockSignInWithIdToken.mockResolvedValue({data: {user: {id: 'u1'}}, error: null});
     (supabase.auth.signOut as jest.Mock).mockResolvedValue({error: null});
     (supabase.auth.getSession as jest.Mock).mockResolvedValue({
@@ -149,6 +154,25 @@ describe('useAuth 애플 로그인', () => {
     await act(async () => {
       await outcome.continueSignIn?.();
     });
+    expect(mockSignInWithIdToken).toHaveBeenCalledWith({provider: 'apple', token: 'id-token', nonce: 'n'});
+    expect(mockLink).toHaveBeenCalledWith('auth-code');
+  });
+
+  it('기록이 없는 게스트면 이미 가입된 계정으로 묻지 않고 바로 로그인한다', async () => {
+    (supabase.auth.getSession as jest.Mock).mockResolvedValue({
+      data: {session: {user: {id: 'guest', is_anonymous: true}}},
+    });
+    mockHasRecords.mockResolvedValue(false);
+    mockLinkGuest.mockResolvedValue({status: 'exists'});
+    mockPerform.mockResolvedValue({identityToken: 'id-token', authorizationCode: 'auth-code', nonce: 'n'});
+    const result = await renderHook(() => useAuth());
+
+    let outcome;
+    await act(async () => {
+      outcome = await result.current.signInWithProvider('apple');
+    });
+
+    expect(outcome).toEqual({status: 'success'});
     expect(mockSignInWithIdToken).toHaveBeenCalledWith({provider: 'apple', token: 'id-token', nonce: 'n'});
     expect(mockLink).toHaveBeenCalledWith('auth-code');
   });

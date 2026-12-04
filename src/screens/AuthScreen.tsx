@@ -1,5 +1,6 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {NavigationContext} from '@react-navigation/native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {SocialLoginButtons} from '../components/features/account/SocialLoginButtons';
 import {Text} from '../components/ui/Text';
@@ -13,12 +14,6 @@ import {color, layout, radius, space} from '../theme';
 interface AuthScreenProps {
   /** 게스트 계정을 못 만들어 이 화면이 앱 첫 화면으로 뜬 경우(오프라인 등) 다시 시도 */
   onRetryGuest?: () => void;
-  /** 설정에서 연 '로그인' 화면일 때 내비게이션 (스택 화면으로 쓰일 때만 들어온다) */
-  navigation?: {
-    goBack: () => void;
-    canGoBack: () => boolean;
-    navigate: (screen: 'TermsOfService' | 'PrivacyPolicy') => void;
-  };
 }
 
 /**
@@ -26,7 +21,10 @@ interface AuthScreenProps {
  * - 스택의 'Login' 화면: 게스트가 Apple·카카오·Google 을 연결해 기록을 계정에 보관한다.
  * - 앱 첫 화면: 게스트 계정을 만들지 못했을 때(오프라인) 다시 시도하거나 바로 로그인한다.
  */
-export default function AuthScreen({onRetryGuest, navigation}: AuthScreenProps) {
+export default function AuthScreen({onRetryGuest}: AuthScreenProps) {
+  // static 내비게이션은 navigation prop 을 넘기지 않는다. 앱 첫 화면으로 쓰일 때는 내비게이션 밖이라
+  // useNavigation 은 던지므로 컨텍스트를 직접 읽는다 (밖이면 undefined)
+  const navigation = useContext(NavigationContext);
   const toast = useToast();
   const isRoute = navigation !== undefined;
   const {data: achievements} = useAchievements();

@@ -26,6 +26,7 @@ SLIDES = [
     ("01.png", "home.png", "폰을 바닥에 두고,\n푸쉬업만 하세요", "테스트 결과에 맞춰 오늘 할 세트를 정해 드려요"),
     ("02.png", "counting.png", "한 개, 한 개\n자동으로 세어요", "얼굴 추적으로 내려갔다 올라오는 동작을 인식해요"),
     ("03.png", "rest.png", "휴식도 다음 세트도\n알아서", "휴식이 끝나면 바로 다음 세트를 세기 시작해요"),
+    # 결과 화면은 뺀다: "광고 없이 쓰기 · 1,900원" 이 찍혀 스크린샷 가격 금지(심사 2.3.7)에 걸린다
     ("04.png", "history.png", "하루하루\n기록이 쌓여요", "달력과 주간 흐름으로 보는 나의 꾸준함"),
 ]
 
@@ -59,11 +60,15 @@ def render(html: str, out: Path) -> None:
         f.write(html)
         path = f.name
     try:
+        out.unlink() if out.exists() else None
         subprocess.run(
             [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
              f"--window-size={W},{H}", f"--screenshot={out}", f"file://{path}"],
-            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
+        # Chrome 이 이미지를 저장한 뒤 종료하다 실패할 때가 있어, 종료 코드 대신 파일이 새로 생겼는지 본다
+        if not out.exists():
+            raise RuntimeError(f"렌더 실패: {out}")
     finally:
         os.unlink(path)
 

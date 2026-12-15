@@ -6,6 +6,7 @@ import {track, type WorkoutMode} from '../analytics';
  * 시작한 뒤 끝내지 않고 화면을 나가면 중단으로 본다.
  */
 export const useWorkoutTracking = (mode: WorkoutMode, manualCounting: boolean, reps: number) => {
+  const startedAt = useRef(0);
   const status = useRef<'idle' | 'started' | 'finished'>('idle');
   const latest = useRef({mode, reps});
   latest.current = {mode, reps};
@@ -13,7 +14,10 @@ export const useWorkoutTracking = (mode: WorkoutMode, manualCounting: boolean, r
   useEffect(
     () => () => {
       if (status.current === 'started') {
-        track('workout_abandoned', latest.current);
+        track('workout_abandoned', {
+          ...latest.current,
+          seconds: Math.round((Date.now() - startedAt.current) / 1000),
+        });
       }
     },
     [],
@@ -22,6 +26,7 @@ export const useWorkoutTracking = (mode: WorkoutMode, manualCounting: boolean, r
   const started = useCallback(() => {
     if (status.current === 'idle') {
       status.current = 'started';
+      startedAt.current = Date.now();
       track('workout_started', {mode: latest.current.mode, manual_counting: manualCounting});
     }
   }, [manualCounting]);

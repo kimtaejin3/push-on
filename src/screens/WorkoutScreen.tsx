@@ -23,6 +23,7 @@ import {MANUAL_COUNT_HINT} from '../hooks/usePushUpManager';
 import {useKeepAwakeWhile} from '../hooks/useKeepAwakeWhile';
 import {useWorkoutSession} from '../hooks/useWorkoutSession';
 import {useWorkoutTracking} from '../hooks/useWorkoutTracking';
+import {track} from '../analytics';
 import {useSession} from '../hooks/useSession';
 import {Button} from '../components/ui/Button';
 import {Icon} from '../components/ui/Icon';
@@ -329,6 +330,12 @@ function Workout({prefs}: {prefs: WorkoutPrefs}): React.JSX.Element {
     }
     const record = attemptRecord(current, plan.sets, state.results, new Date().toISOString());
     const passed = record.passed === true;
+    track('program_day_finished', {
+      week: current.week,
+      day: current.day,
+      level: current.level,
+      passed,
+    });
     setOutcome({
       position: {week: current.week, day: current.day, level: current.level},
       passed,

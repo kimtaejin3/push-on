@@ -116,14 +116,24 @@ function usePushUpManager() {
           },
         );
         const granted = answer === PermissionsAndroid.RESULTS.GRANTED;
-        track('camera_permission_answered', {granted});
+        track('permission_answered', {permission: 'camera', granted});
         return granted;
       } catch (err) {
         console.warn(err);
         return false;
       }
     }
-    return true; // iOS는 Info.plist에서 처리
+    // iOS 는 얼굴 추적을 시작하면 시스템 창이 저절로 뜬다. 답을 남기려고 시작 전에 먼저 묻는다.
+    // 거부해도 지금까지처럼 운동은 시작된다
+    try {
+      const answer = await PushupManager.askCameraPermission?.();
+      if (answer?.asked) {
+        track('permission_answered', {permission: 'camera', granted: answer.granted});
+      }
+    } catch (error) {
+      console.warn('카메라 권한 확인 실패:', error);
+    }
+    return true;
   };
 
   const startTracking = async () => {

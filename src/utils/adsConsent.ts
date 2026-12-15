@@ -4,6 +4,7 @@ import {
   AdsConsent,
   AdsConsentPrivacyOptionsRequirementStatus,
 } from 'react-native-google-mobile-ads';
+import {track} from '../analytics';
 import {check, PERMISSIONS, PermissionStatus, request, RESULTS} from 'react-native-permissions';
 
 /** iOS 앱 추적 허용(ATT) 상태. Android 등 ATT 가 없는 곳은 'unavailable' */
@@ -73,7 +74,9 @@ export const requestTracking = async (): Promise<TrackingStatus> => {
     if (status !== 'not-determined') {
       return status;
     }
-    return toTrackingStatus(await request(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY));
+    const answer = toTrackingStatus(await request(PERMISSIONS.IOS.APP_TRACKING_TRANSPARENCY));
+    track('permission_answered', {permission: 'tracking', granted: answer === 'authorized'});
+    return answer;
   } catch (error) {
     console.warn('[광고] 추적 허용 요청 실패:', error);
     return 'unavailable';

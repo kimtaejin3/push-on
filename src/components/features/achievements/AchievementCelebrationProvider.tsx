@@ -1,5 +1,6 @@
 import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {Animated, Easing, Modal, Platform, StyleSheet, View} from 'react-native';
+import {track} from '../../../analytics';
 import {useQueryClient} from '@tanstack/react-query';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
@@ -129,6 +130,7 @@ export function AchievementCelebrationProvider({children}: {children: React.Reac
           setPages(prepared);
           setIndex(0);
           setVisible(true);
+          track('overlay_shown', {overlay: 'achievement_celebration'});
         })
         .catch(error => {
           console.warn('[업적] 축하 준비 실패:', error);

@@ -37,7 +37,11 @@ test('시작하고 나가면 그때까지 개수와 함께 중단을 보낸다',
   api.started();
   act(() => tree.update(<Probe reps={7} />));
   act(() => tree.unmount());
-  expect(track).toHaveBeenLastCalledWith('workout_abandoned', {mode: 'challenge', reps: 7});
+  expect(track).toHaveBeenLastCalledWith('workout_abandoned', {
+    mode: 'challenge',
+    reps: 7,
+    seconds: expect.any(Number),
+  });
 });
 
 test('시작하지 않고 나가면 아무것도 보내지 않는다', () => {

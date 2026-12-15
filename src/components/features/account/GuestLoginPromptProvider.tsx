@@ -1,6 +1,7 @@
 import React, {createContext, useCallback, useContext, useMemo, useRef, useState} from 'react';
 import {Modal, Platform, ScrollView, StyleSheet, View} from 'react-native';
 import {Pressable} from '../../ui/Pressable';
+import {track} from '../../../analytics';
 import {useQueryClient} from '@tanstack/react-query';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
@@ -100,6 +101,7 @@ export function GuestLoginPromptProvider({children}: {children: React.ReactNode}
           nextRef.current = runNext;
           setSummary(prepared);
           setVisible(true);
+          track('overlay_shown', {overlay: 'login_prompt'});
         })
         .catch(error => {
           console.warn('[게스트] 로그인 권유 준비 실패:', error);

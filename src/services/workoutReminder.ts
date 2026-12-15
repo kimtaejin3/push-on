@@ -4,6 +4,7 @@ import notifee, {
   RepeatFrequency,
   TriggerType,
 } from '@notifee/react-native';
+import {track} from '../analytics';
 import {ReminderSettings, nextTriggerTimestamp} from '../utils/reminder';
 
 const CHANNEL_ID = 'workout-reminder';
@@ -11,8 +12,14 @@ const idFor = (day: number) => `workout-reminder-${day}`;
 const ALL_IDS = [0, 1, 2, 3, 4, 5, 6].map(idFor);
 
 export const requestNotificationPermission = async (): Promise<boolean> => {
+  const before = await notifee.getNotificationSettings();
   const settings = await notifee.requestPermission();
-  return settings.authorizationStatus >= AuthorizationStatus.AUTHORIZED;
+  const granted = settings.authorizationStatus >= AuthorizationStatus.AUTHORIZED;
+  // 이미 허용한 사람에게는 창이 뜨지 않는다
+  if (before.authorizationStatus < AuthorizationStatus.AUTHORIZED) {
+    track('permission_answered', {permission: 'notification', granted});
+  }
+  return granted;
 };
 
 /**

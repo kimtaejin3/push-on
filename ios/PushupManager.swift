@@ -1,5 +1,6 @@
 import Foundation
 import ARKit
+import AVFoundation
 import UIKit
 
 @objc(PushupManager)
@@ -15,6 +16,19 @@ class PushupManager: RCTEventEmitter {
   // 얼굴 추적(TrueDepth) 을 쓸 수 있는 기기인지. iPad·Face ID 없는 iPhone 은 false → JS 가 화면을 눌러 세는 방식으로 바꾼다
   override func constantsToExport() -> [AnyHashable : Any]! {
     return ["faceTrackingSupported": ARFaceTrackingConfiguration.isSupported]
+  }
+
+  // 카메라 권한을 아직 안 물어봤으면 묻고 답을 돌려준다. asked = 이번에 창을 띄웠는지
+  @objc(askCameraPermission:rejecter:)
+  func askCameraPermission(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: RCTPromiseRejectBlock) {
+    let status = AVCaptureDevice.authorizationStatus(for: .video)
+    guard ARFaceTrackingConfiguration.isSupported, status == .notDetermined else {
+      resolve(["asked": false, "granted": status == .authorized])
+      return
+    }
+    AVCaptureDevice.requestAccess(for: .video) { granted in
+      resolve(["asked": true, "granted": granted])
+    }
   }
 
   @objc func startPushupSession() {

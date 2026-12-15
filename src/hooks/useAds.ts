@@ -1,3 +1,4 @@
+import {track} from '../analytics';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {AdEventType, InterstitialAd} from 'react-native-google-mobile-ads';
@@ -219,6 +220,7 @@ const presentInterstitial = (ad: InterstitialAd): Promise<void> =>
         if (settled) {
           return;
         }
+        track('overlay_shown', {overlay: 'interstitial_ad'});
         recorded = updateAdState(latest => recordInterstitialShown(latest, new Date())).catch(
           error => console.warn('[광고] 전면광고 노출 기록 실패:', error),
         );

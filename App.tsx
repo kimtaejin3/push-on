@@ -19,6 +19,8 @@ import {syncPurchasesUser} from './src/utils/purchases';
 import {useSession} from './src/hooks/useSession';
 import {identifyUser, watchAppState} from './src/analytics';
 import {isGuestUser} from './src/remote/guest';
+import {usePro} from './src/hooks/usePro';
+import {watchNotificationOpens} from './src/services/notificationOpens';
 import {OfflineBar} from './src/components/ui/feedback/OfflineBar';
 import {ToastProvider} from './src/components/ui/feedback/ToastProvider';
 
@@ -57,13 +59,16 @@ function PurchasesBootstrap() {
 function AnalyticsBootstrap() {
   const {user} = useSession();
   const userId = user?.id;
+  const createdAt = user?.created_at;
   const isGuest = isGuestUser(user);
+  const isPro = usePro();
   useEffect(watchAppState, []);
+  useEffect(watchNotificationOpens, []);
   useEffect(() => {
-    if (userId) {
-      identifyUser(userId, isGuest);
+    if (userId && createdAt) {
+      identifyUser({id: userId, isGuest, isPro, createdAt});
     }
-  }, [userId, isGuest]);
+  }, [userId, isGuest, isPro, createdAt]);
   return null;
 }
 

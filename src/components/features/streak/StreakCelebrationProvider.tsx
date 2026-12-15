@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import {Platform, StyleSheet, View} from 'react-native';
+import {track} from '../../../analytics';
 import {useQueryClient} from '@tanstack/react-query';
 import {computeStreak, type StreakState} from '../../../domain/streak';
 import {celebrationCopy} from '../../../domain/streakMessages';
@@ -147,6 +148,7 @@ export function StreakCelebrationProvider({
           setReminderAsk('offer');
           setCelebration({state, reminder, next: runNext});
           setVisible(true);
+          track('overlay_shown', {overlay: 'streak_celebration'});
         })
         .catch(error => {
           console.warn('축하 화면 준비 실패:', error);

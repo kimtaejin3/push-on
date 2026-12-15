@@ -13,10 +13,17 @@ import {createScreenTimer} from './screenTimer';
 type Events = {
   button_tapped: {button: string};
   screen_left: {left_screen: string; seconds: number; reason: 'navigate' | 'background'};
-  camera_permission_answered: {granted: boolean};
+  /** 시스템 권한 창에 처음 답했을 때. tracking 은 iOS 앱 추적 허용 */
+  permission_answered: {permission: 'camera' | 'notification' | 'tracking'; granted: boolean};
   workout_started: {mode: WorkoutMode; manual_counting: boolean};
   workout_completed: {mode: WorkoutMode; reps: number; seconds: number; sets: number};
-  workout_abandoned: {mode: WorkoutMode; reps: number};
+  workout_abandoned: {mode: WorkoutMode; reps: number; seconds: number};
+  /** 100개 챌린지 하루치 판정 */
+  program_day_finished: {week: number; day: number; level: number; passed: boolean};
+  /** 내비게이션 화면이 아니라 위에 뜨는 창 */
+  overlay_shown: {overlay: 'login_prompt' | 'streak_celebration' | 'achievement_celebration' | 'interstitial_ad'};
+  /** 알림을 눌러 앱에 왔을 때 */
+  notification_opened: {kind: string};
   login_finished: {provider: string; result: 'success' | 'cancelled' | 'failed' | 'exists'};
   paywall_opened: {};
   paywall_closed: {outcome: string};
@@ -85,13 +92,23 @@ let identifiedUserId: string | null = null;
  * 이벤트를 계정에 묶는다. 게스트가 로그인을 연결하면 ID 가 그대로라 앞 행동과 이어진다.
  * 다른 계정으로 바뀌면 앞 계정과 섞이지 않게 초기화한다.
  */
-export const identifyUser = (userId: string, isGuest: boolean): void => {
+export const identifyUser = (user: {
+  id: string;
+  isGuest: boolean;
+  isPro: boolean;
+  /** 계정 생성 시각. SDK 의 '설치' 이벤트는 기존 사용자의 업데이트에도 나와, 신규는 이 값으로 가린다 */
+  createdAt: string;
+}): void => {
+  const {id: userId, isGuest, isPro, createdAt} = user;
   try {
     if (identifiedUserId && identifiedUserId !== userId) {
       client?.reset();
     }
     identifiedUserId = userId;
-    client?.identify(userId, {is_guest: isGuest, platform: Platform.OS});
+    client?.identify(userId, {
+      $set: {is_guest: isGuest, is_pro: isPro, platform: Platform.OS},
+      $set_once: {account_created_at: createdAt},
+    });
   } catch (error) {
     console.warn('[분석] 계정 연결 실패:', error);
   }

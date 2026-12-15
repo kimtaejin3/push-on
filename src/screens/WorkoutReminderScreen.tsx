@@ -2,11 +2,11 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {
   AppState,
   Linking,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {useNavigation} from '@react-navigation/native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {queryOptions, useQuery, useQueryClient} from '@tanstack/react-query';
@@ -180,6 +180,7 @@ function WorkoutReminderScreen() {
           subtitle="정한 시간에 오늘 운동을 알려 드려요"
           right={
             <Toggle
+              name="운동 알림 켜기/끄기"
               value={settings.enabled}
               onChange={handleToggle}
               disabled={toggleDisabled}
@@ -198,6 +199,7 @@ function WorkoutReminderScreen() {
               const selected = settings.days.includes(day);
               return (
                 <Pressable
+                  trackName="알림 요일"
                   key={day}
                   accessibilityRole="button"
                   accessibilityLabel={`${DAY_NAMES[day]}요일`}

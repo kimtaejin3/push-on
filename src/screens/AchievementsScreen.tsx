@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import {BadgeMedal} from '../components/features/achievements/BadgeMedal';
@@ -45,6 +46,7 @@ function BadgeCell({status, onPress}: {status: BadgeStatus; onPress: () => void}
   const {badge, earned, current} = status;
   return (
     <Pressable
+      trackName={`배지: ${badge.title}`}
       accessibilityRole="button"
       accessibilityLabel={`${badge.title}, ${earned ? '획득' : `${current}/${badge.target}${badge.unit}`}`}
       onPress={onPress}

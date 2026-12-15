@@ -2,11 +2,11 @@ import React from 'react';
 import {
   Linking,
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import {Pressable} from '../ui/Pressable';
 import {color, radius, space} from '../../theme';
 import {Text} from '../ui/Text';
 
@@ -74,6 +74,7 @@ export function UpdateModal({
           <View style={styles.actions}>
             {!forceUpdate && onDismiss ? (
               <Pressable
+                trackName="업데이트 나중에"
                 accessibilityRole="button"
                 accessibilityLabel="나중에"
                 onPress={onDismiss}
@@ -88,6 +89,7 @@ export function UpdateModal({
               </Pressable>
             ) : null}
             <Pressable
+              trackName="업데이트하기"
               accessibilityRole="button"
               accessibilityLabel="업데이트하기"
               onPress={handleUpdate}

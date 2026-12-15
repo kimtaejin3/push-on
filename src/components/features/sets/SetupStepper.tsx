@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {Icon} from '../../ui/Icon';
 import {Text} from '../../ui/Text';
 import {color, layout, radius, space} from '../../../theme';
@@ -52,6 +53,7 @@ export function SetupStepper({
         const disabled = value === next;
         return (
           <Pressable
+            trackName={`${label} ${action}`}
             key={icon}
             accessibilityRole="button"
             accessibilityLabel={`${label} ${action}`}

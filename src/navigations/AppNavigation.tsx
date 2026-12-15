@@ -31,6 +31,7 @@ import {color, space} from '../theme';
 import StreakRuntime from '../components/features/streak/StreakRuntime';
 import {useEnsureProfile} from '../hooks/useEnsureProfile';
 import {navigationRef} from './navigationRef';
+import {trackScreen} from '../analytics';
 import {IndeterminateBar} from '../components/ui/feedback/IndeterminateBar';
 import {signInAsGuest} from '../remote/guest';
 import {StartupConsent} from '../components/features/ads/StartupConsent';
@@ -68,6 +69,8 @@ const AppStack = createNativeStackNavigator({
 });
 
 const AppNavigation = createStaticNavigation(AppStack);
+
+const trackCurrentScreen = () => trackScreen(navigationRef.getCurrentRoute()?.name);
 
 type GuestStatus = 'idle' | 'signing' | 'failed';
 
@@ -185,7 +188,11 @@ const ConditionalNavigation = () => {
   // 보관 중인 운동 재전송은 로그인된 동안에만 돈다
   return (
     <>
-      <AppNavigation ref={navigationRef} />
+      <AppNavigation
+        ref={navigationRef}
+        onReady={trackCurrentScreen}
+        onStateChange={trackCurrentScreen}
+      />
       <StreakRuntime />
       <StartupConsent />
     </>

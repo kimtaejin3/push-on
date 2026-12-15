@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet} from 'react-native';
+import {StyleSheet} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {SkipForward, Square} from 'lucide-react-native';
 import {color, layout, radius, space} from '../../../theme';
 import {Icon, type LucideName} from '../../ui/Icon';
@@ -36,6 +37,7 @@ export function WorkoutAction({
     );
   return (
     <Pressable
+      trackName={title}
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}

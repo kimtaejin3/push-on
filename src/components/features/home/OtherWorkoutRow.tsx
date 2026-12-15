@@ -1,6 +1,7 @@
 import React from 'react';
 import {Layers} from 'lucide-react-native';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {color, radius, space} from '../../../theme';
 import {Icon, Text} from '../../ui';
 
@@ -23,6 +24,7 @@ export function OtherWorkoutRow({
 
   return (
     <Pressable
+      trackName={title}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={subtitle}

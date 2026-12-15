@@ -1,5 +1,6 @@
 import React, {type ReactNode} from 'react';
-import {Pressable, StyleSheet, View, type PressableProps} from 'react-native';
+import {StyleSheet, View, type PressableProps} from 'react-native';
+import {Pressable} from './Pressable';
 import {color, space} from '../../theme';
 import {Icon, type LucideName} from './Icon';
 import {Text} from './Text';
@@ -50,6 +51,7 @@ export function Row({
 
   return onPress ? (
     <Pressable
+      trackName={title}
       accessibilityRole="button"
       onPress={onPress}
       style={({pressed}) => [styles.row, pressed && styles.pressed]}>

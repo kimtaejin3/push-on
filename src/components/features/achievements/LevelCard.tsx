@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {BADGES} from '../../../domain/achievements';
 import type {Achievements} from '../../../hooks/useAchievements';
 import {color, radius, space} from '../../../theme';
@@ -35,6 +36,7 @@ export function LevelCard({data, onPress}: LevelCardProps) {
   const upcoming = nextBadge(badges);
   return (
     <Pressable
+      trackName="업적 보기"
       accessibilityRole="button"
       accessibilityLabel={`레벨 ${level.level} ${level.name}, 배지 ${earnedCount}개. 업적 보기`}
       onPress={onPress}

@@ -8,6 +8,9 @@
 # Supabase 설정
 SUPABASE_URL=https://your-project-id.supabase.co
 SUPABASE_ANON_KEY=your_supabase_anon_key_here
+
+# PostHog 앱 행동 분석 (Project token, phc_ 로 시작). 없으면 분석을 보내지 않는다. 릴리스 빌드에서만 전송
+POSTHOG_KEY=your_posthog_project_token
 ```
 
 ## 2. Supabase 프로젝트 설정

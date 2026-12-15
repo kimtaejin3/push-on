@@ -2,11 +2,11 @@ import React, {useEffect, useRef, type ReactNode} from 'react';
 import {
   Animated,
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import {Pressable} from '../Pressable';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {color, radius, space} from '../../../theme';
 import {Text} from '../Text';
@@ -53,6 +53,7 @@ export function BottomSheet({
       onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable
+          trackName={null}
           accessible={false}
           style={styles.backdrop}
           onPress={onClose}

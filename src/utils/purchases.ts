@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Purchases, {type CustomerInfo} from 'react-native-purchases';
 import RevenueCatUI, {PAYWALL_RESULT} from 'react-native-purchases-ui';
+import {track} from '../analytics';
 import {PRO_ENTITLEMENT, REVENUECAT_API_KEY} from '../constants/purchases';
 
 /**
@@ -111,6 +112,13 @@ export const presentProPaywall = async (): Promise<PaywallOutcome> => {
   if (!configured) {
     return 'unavailable';
   }
+  track('paywall_opened', {});
+  const outcome = await showPaywall();
+  track('paywall_closed', {outcome});
+  return outcome;
+};
+
+const showPaywall = async (): Promise<PaywallOutcome> => {
   try {
     const result = await RevenueCatUI.presentPaywallIfNeeded({
       requiredEntitlementIdentifier: PRO_ENTITLEMENT,

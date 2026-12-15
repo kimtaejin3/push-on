@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, View, type PressableProps} from 'react-native';
+import {StyleSheet, View, type PressableProps} from 'react-native';
+import {Pressable} from './Pressable';
 import {color, layout, radius, space} from '../../theme';
 import {Text} from './Text';
 
@@ -39,6 +40,7 @@ export function Chip({label, tone = 'neutral', selected, onPress}: ChipProps) {
 
   return onPress ? (
     <Pressable
+      trackName={label}
       accessibilityRole="button"
       accessibilityState={{selected}}
       onPress={onPress}

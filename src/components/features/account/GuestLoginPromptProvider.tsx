@@ -1,5 +1,6 @@
 import React, {createContext, useCallback, useContext, useMemo, useRef, useState} from 'react';
-import {Modal, Platform, Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {Modal, Platform, ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {useQueryClient} from '@tanstack/react-query';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
@@ -163,6 +164,7 @@ function PromptContent({
     <SafeAreaView style={styles.screen} edges={['top', 'bottom', 'left', 'right']}>
       <View style={styles.top}>
         <Pressable
+          trackName="로그인 권유 닫기"
           accessibilityRole="button"
           accessibilityLabel="닫기"
           hitSlop={12}

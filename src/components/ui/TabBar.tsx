@@ -1,7 +1,8 @@
 import React from 'react';
 import {CommonActions} from '@react-navigation/native';
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from './Pressable';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {BottomTabParamList} from '../../navigations/BottomTabNavigation';
 import {color, radius, space} from '../../theme';
@@ -62,6 +63,7 @@ export function TabBar({state, navigation}: BottomTabBarProps) {
 
           return (
             <Pressable
+              trackName={`탭: ${label}`}
               key={route.key}
               accessibilityRole="tab"
               accessibilityLabel={label}

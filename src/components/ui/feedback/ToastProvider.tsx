@@ -9,10 +9,10 @@ import React, {
 import {
   AccessibilityInfo,
   Animated,
-  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
+import {Pressable} from '../Pressable';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {color, layout, radius, space} from '../../../theme';
 import {Icon} from '../Icon';
@@ -93,6 +93,7 @@ export function ToastProvider({children}: {children: ReactNode}) {
             </Text>
             {toast.action ? (
               <Pressable
+                trackName={toast.action.label}
                 accessibilityRole="button"
                 style={styles.action}
                 onPress={() => {

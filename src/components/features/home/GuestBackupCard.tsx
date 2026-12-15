@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {color, radius, space} from '../../../theme';
 import {Button} from '../../ui/Button';
 import {Icon} from '../../ui/Icon';
@@ -39,6 +40,7 @@ export function GuestBackupCard({totalReps, workoutDays, earnedBadges, onLogin, 
           </Text>
         </View>
         <Pressable
+          trackName="기록 보관 카드 닫기"
           accessibilityRole="button"
           accessibilityLabel="닫기, 일주일 뒤에 다시 알려줘요"
           hitSlop={12}

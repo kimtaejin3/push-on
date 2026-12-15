@@ -1,5 +1,6 @@
 import React, {useRef, type ReactNode} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {useNavigation} from '@react-navigation/native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {color, layout, radius, space} from '../../../theme';
@@ -47,6 +48,7 @@ export function LegalDocument({
           </Text>
           {articles.map((article, index) => (
             <Pressable
+              trackName={`목차: ${article.title}`}
               key={article.title}
               accessibilityRole="button"
               onPress={() => {

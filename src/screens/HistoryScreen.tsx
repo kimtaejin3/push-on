@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
@@ -240,6 +241,7 @@ export default function HistoryScreen() {
           <Text variant="title">기록</Text>
           <View style={styles.monthNav}>
             <Pressable
+              trackName="이전 달"
               accessibilityRole="button"
               accessibilityLabel="이전 달"
               accessibilityState={{disabled: !canGoBack}}
@@ -252,6 +254,7 @@ export default function HistoryScreen() {
               {year}년 {monthNumber}월
             </Text>
             <Pressable
+              trackName="다음 달"
               accessibilityRole="button"
               accessibilityLabel="다음 달"
               accessibilityState={{disabled: !canGoForward}}

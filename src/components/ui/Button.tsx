@@ -2,11 +2,11 @@ import React, {useRef} from 'react';
 import {
   ActivityIndicator,
   Animated,
-  Pressable,
   StyleSheet,
   View,
   type PressableProps,
 } from 'react-native';
+import {Pressable} from './Pressable';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {color, layout, radius, space} from '../../theme';
 import {Icon, type LucideName} from './Icon';
@@ -51,6 +51,7 @@ export function Button({
   if (variant === 'text') {
     return (
       <Pressable
+        trackName={title}
         accessibilityRole="button"
         accessibilityLabel={title}
         accessibilityState={{disabled: unavailable, busy: loading}}
@@ -80,6 +81,7 @@ export function Button({
 
   return (
     <Pressable
+      trackName={title}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{disabled: unavailable, busy: loading}}

@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import {useQuery} from '@tanstack/react-query';
@@ -107,6 +108,7 @@ export default function SetsSetupScreen() {
             </Text>
             {suggestedConfig && (
               <Pressable
+                trackName="추천 세트 적용"
                 accessibilityRole="button"
                 onPress={() => {
                   setConfig(suggestedConfig);

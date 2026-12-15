@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {ArrowUp} from 'lucide-react-native';
 import {addDays} from '../../../domain/streak';
 import {color, radius, space} from '../../../theme';
@@ -78,6 +79,7 @@ export function DotCalendar({
 
             return (
               <Pressable
+                trackName="달력 날짜"
                 key={date}
                 accessibilityRole="button"
                 accessibilityLabel={details}

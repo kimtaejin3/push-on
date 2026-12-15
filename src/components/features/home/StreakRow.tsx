@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import type {StreakState} from '../../../domain/streak';
 import {streakBanner} from '../../../domain/streakMessages';
 import {space} from '../../../theme';
@@ -16,6 +17,7 @@ interface StreakRowProps {
 export function StreakRow({streak, hour, onPress}: StreakRowProps) {
   return (
     <Pressable
+      trackName="스트릭 보기"
       accessibilityRole="button"
       accessibilityHint="스트릭 보기"
       onPress={onPress}

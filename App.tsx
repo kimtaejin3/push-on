@@ -17,6 +17,8 @@ import {useAdConfigRefresh} from './src/hooks/useAdConfigRefresh';
 import {loadConsentFlowDone} from './src/utils/adsConsent';
 import {syncPurchasesUser} from './src/utils/purchases';
 import {useSession} from './src/hooks/useSession';
+import {identifyUser, watchAppState} from './src/analytics';
+import {isGuestUser} from './src/remote/guest';
 import {OfflineBar} from './src/components/ui/feedback/OfflineBar';
 import {ToastProvider} from './src/components/ui/feedback/ToastProvider';
 
@@ -48,6 +50,20 @@ function PurchasesBootstrap() {
       syncPurchasesUser(userId);
     }
   }, [loading, userId]);
+  return null;
+}
+
+/** 앱 안 행동 분석을 계정에 묶고, 앱을 내린 시간은 화면 시간에서 뺀다 */
+function AnalyticsBootstrap() {
+  const {user} = useSession();
+  const userId = user?.id;
+  const isGuest = isGuestUser(user);
+  useEffect(watchAppState, []);
+  useEffect(() => {
+    if (userId) {
+      identifyUser(userId, isGuest);
+    }
+  }, [userId, isGuest]);
   return null;
 }
 
@@ -142,6 +158,7 @@ function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
+        <AnalyticsBootstrap />
         <PurchasesBootstrap />
         <AdsBootstrap />
         <ToastProvider>

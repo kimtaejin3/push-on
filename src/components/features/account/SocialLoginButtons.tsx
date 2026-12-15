@@ -1,5 +1,7 @@
 import React, {useRef, useState} from 'react';
-import {ActivityIndicator, Platform, Pressable, StyleSheet, View} from 'react-native';
+import {ActivityIndicator, Platform, StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
+import {track} from '../../../analytics';
 import {CircleAlert, Info} from 'lucide-react-native';
 // 소셜 로그인 로고는 각 사의 브랜드 정책 때문에 디자인 시안 대신 기존 로고를 쓴다
 // (apple.svg·kakao.svg 는 Font Awesome Free 5 아이콘, CC BY 4.0)
@@ -34,6 +36,7 @@ export function SocialLoginButtons({onSignedIn}: SocialLoginButtonsProps) {
   const [googleUnavailable, setGoogleUnavailable] = useState(false);
   // 연결하려던 소셜 계정이 이미 다른 계정에 쓰이는 경우의 이어서 로그인
   const [exists, setExists] = useState<Extract<SignInResult, {status: 'exists'}> | null>(null);
+  const existsProvider = useRef<Provider | null>(null);
   const signingIn = useRef(false);
 
   const handleSignIn = async (provider: Provider) => {
@@ -46,9 +49,11 @@ export function SocialLoginButtons({onSignedIn}: SocialLoginButtonsProps) {
 
     try {
       const result = await signInWithProvider(provider);
+      track('login_finished', {provider, result: result.status});
       if (result.status === 'success') {
         onSignedIn();
       } else if (result.status === 'exists') {
+        existsProvider.current = provider;
         setExists(result);
       } else if (result.status === 'failed') {
         if (result.reason === 'play-services-unavailable') {
@@ -65,12 +70,14 @@ export function SocialLoginButtons({onSignedIn}: SocialLoginButtonsProps) {
 
   const continueWithExisting = async () => {
     const pending = exists;
+    const provider = existsProvider.current;
     setExists(null);
     if (!pending) {
       return;
     }
     try {
       await pending.continueSignIn();
+      track('login_finished', {provider: provider ?? 'unknown', result: 'success'});
       onSignedIn();
     } catch (error) {
       console.error('기존 계정 로그인 실패:', error);
@@ -106,6 +113,7 @@ export function SocialLoginButtons({onSignedIn}: SocialLoginButtonsProps) {
 
         return (
           <Pressable
+            trackName={`로그인: ${provider}`}
             key={provider}
             accessibilityRole="button"
             accessibilityState={{disabled, busy}}

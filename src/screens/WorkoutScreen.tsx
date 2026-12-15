@@ -2,12 +2,12 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
   AppState,
-  Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
   View,
 } from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
   NavigationAction,
@@ -22,6 +22,7 @@ import {useWorkoutCounter} from '../components/features/workout/useWorkoutCounte
 import {MANUAL_COUNT_HINT} from '../hooks/usePushUpManager';
 import {useKeepAwakeWhile} from '../hooks/useKeepAwakeWhile';
 import {useWorkoutSession} from '../hooks/useWorkoutSession';
+import {useWorkoutTracking} from '../hooks/useWorkoutTracking';
 import {useSession} from '../hooks/useSession';
 import {Button} from '../components/ui/Button';
 import {Icon} from '../components/ui/Icon';
@@ -288,6 +289,22 @@ function Workout({prefs}: {prefs: WorkoutPrefs}): React.JSX.Element {
     workoutId,
     queryClient,
   ]);
+
+  const doneReps = state.results.reduce((sum, reps) => sum + reps, 0);
+  const {started, completed} = useWorkoutTracking(
+    isProgram ? 'program' : 'sets',
+    manager.manualCounting,
+    phase === 'tracking' || phase === 'paused' ? doneReps + state.currentCount : doneReps,
+  );
+  // 세트 저장 effect 다음에 두어 마지막 세트 시간까지 더해진 값을 보낸다
+  useEffect(() => {
+    if (manager.isTracking) {
+      started();
+    }
+    if (phase === 'done') {
+      completed({reps: doneReps, seconds: totalSeconds.current, sets: state.results.length});
+    }
+  }, [manager.isTracking, phase, doneReps, state.results.length, started, completed]);
 
   // 프로그램: 운동을 끝까지 마치면 시도 1건을 기록한다.
   // 모든 세트를 채웠을 때만 다음 Day 로 넘어가고, 못 채웠으면 위치는 그대로 둔다.
@@ -557,6 +574,7 @@ function Workout({prefs}: {prefs: WorkoutPrefs}): React.JSX.Element {
           ) : (
             <>
               <Pressable
+                trackName={null}
                 style={styles.hero}
                 disabled={!(manager.manualCounting && tracking)}
                 onPress={manager.countByTap}

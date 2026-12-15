@@ -186,7 +186,7 @@ function StreakScreen() {
               title="스트릭 알림"
               icon="bell"
               right={
-                <Toggle value={reminder.enabled} onChange={handleToggle} />
+                <Toggle name="스트릭 알림 켜기/끄기" value={reminder.enabled} onChange={handleToggle} />
               }
             />
             <Text variant="caption" color="textMuted">

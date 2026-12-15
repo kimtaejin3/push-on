@@ -6,7 +6,8 @@ import React, {
   type ComponentProps,
   type ReactNode,
 } from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
   useFocusEffect,
@@ -133,6 +134,7 @@ function PathAction({
 }) {
   return (
     <Pressable
+      trackName={title}
       accessibilityRole="button"
       accessibilityState={{disabled}}
       disabled={disabled}
@@ -475,6 +477,7 @@ function ProgramScreen() {
             right={
               inProgress ? (
                 <Pressable
+                  trackName="전체 세트 보기"
                   accessibilityRole="button"
                   accessibilityLabel="전체 세트 보기"
                   accessibilityState={{disabled: busy}}
@@ -492,6 +495,7 @@ function ProgramScreen() {
           <ScrollView ref={scroll} contentContainerStyle={styles.content}>
             {notice && (
               <Pressable
+                trackName="안내 닫기"
                 accessibilityRole="button"
                 accessibilityLabel={notice + ', 안내 닫기'}
                 accessibilityLiveRegion="polite"

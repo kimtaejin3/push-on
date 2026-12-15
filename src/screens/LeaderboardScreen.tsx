@@ -3,11 +3,11 @@ import {LevelEmblem} from '../components/features/achievements/LevelEmblem';
 import {levelFor} from '../domain/achievements';
 import {
   FlatList,
-  Pressable,
   RefreshControl,
   StyleSheet,
   View,
 } from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import {useQuery} from '@tanstack/react-query';
@@ -108,6 +108,7 @@ export default function LeaderboardScreen() {
         onBack={() => navigation.goBack()}
         right={
           <Pressable
+            trackName="순위 기준"
             accessibilityRole="button"
             accessibilityLabel="순위 기준"
             onPress={() => setShowRules(true)}

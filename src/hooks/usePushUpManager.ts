@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {useTimer} from './useTimer';
+import {track} from '../analytics';
 
 const {PushupManager} = NativeModules;
 const pushupEventEmitter = new NativeEventEmitter(PushupManager);
@@ -101,7 +102,10 @@ function usePushUpManager() {
   const requestCameraPermission = async () => {
     if (Platform.OS === 'android') {
       try {
-        const granted = await PermissionsAndroid.request(
+        if (await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA)) {
+          return true;
+        }
+        const answer = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.CAMERA,
           {
             title: '카메라 권한',
@@ -111,7 +115,9 @@ function usePushUpManager() {
             buttonPositive: '확인',
           },
         );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
+        const granted = answer === PermissionsAndroid.RESULTS.GRANTED;
+        track('camera_permission_answered', {granted});
+        return granted;
       } catch (err) {
         console.warn(err);
         return false;

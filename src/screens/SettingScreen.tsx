@@ -251,6 +251,7 @@ function SettingScreen() {
             subtitle="휴식이 끝나면 3·2·1 뒤 바로 시작해요"
             right={
               <Toggle
+                name="세트 자동 시작 켜기/끄기"
                 value={(prefs.data ?? DEFAULT_WORKOUT_PREFS).autoNextSet}
                 onChange={setAutoNextSet}
                 disabled={!prefs.data}

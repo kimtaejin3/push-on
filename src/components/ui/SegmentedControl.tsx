@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from './Pressable';
 import {color, layout, radius, space} from '../../theme';
 import {Text} from './Text';
 
@@ -22,6 +23,7 @@ export function SegmentedControl({
         const selected = key === value;
         return (
           <Pressable
+            trackName={label}
             key={key}
             accessibilityRole="tab"
             accessibilityState={{selected}}

@@ -1,5 +1,6 @@
 import React, {useRef, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -196,6 +197,7 @@ function UserInfo({
             ) : null}
           </View>
           <Pressable
+            trackName="프로필 수정"
             accessibilityRole="button"
             onPress={onEditProfile}
             style={({pressed}) => [styles.edit, pressed && styles.pressed]}>
@@ -217,6 +219,7 @@ function UserInfo({
           {isGuestUser(user) ? (
             // 게스트는 로그아웃하면 기록에 다시 들어올 수 없다 → 로그아웃 대신 로그인(계정 연결)을 권한다
             <Pressable
+              trackName="로그인하고 기록 보관하기"
               accessibilityRole="button"
               onPress={onLogin}
               style={({pressed}) => [styles.logout, pressed && styles.pressed]}>
@@ -224,6 +227,7 @@ function UserInfo({
             </Pressable>
           ) : (
             <Pressable
+              trackName="로그아웃"
               accessibilityRole="button"
               onPress={() => setDialog('logout')}
               style={({pressed}) => [styles.logout, pressed && styles.pressed]}>
@@ -232,6 +236,7 @@ function UserInfo({
             </Pressable>
           )}
           <Pressable
+            trackName="계정 삭제"
             accessibilityRole="button"
             onPress={() => setDialog('delete')}
             style={({pressed}) => [styles.delete, pressed && styles.pressed]}>

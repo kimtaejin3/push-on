@@ -2,11 +2,11 @@ import React, {useEffect, useRef} from 'react';
 import {
   Animated,
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import {Pressable} from '../Pressable';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {color, layout, radius, space} from '../../../theme';
 import {Text} from '../Text';
@@ -67,6 +67,7 @@ export function ConfirmDialog({
           },
         ]}>
         <Pressable
+          trackName={null}
           accessible={false}
           style={styles.backdrop}
           onPress={destructive ? undefined : onCancel}
@@ -90,6 +91,7 @@ export function ConfirmDialog({
             <View style={styles.actions}>
               {cancelLabel ? (
                 <Pressable
+                  trackName={cancelLabel}
                   accessibilityRole="button"
                   onPress={onCancel}
                   style={({pressed}) => [
@@ -103,6 +105,7 @@ export function ConfirmDialog({
                 </Pressable>
               ) : null}
               <Pressable
+                trackName={confirmLabel}
                 accessibilityRole="button"
                 onPress={onConfirm}
                 style={({pressed}) => [

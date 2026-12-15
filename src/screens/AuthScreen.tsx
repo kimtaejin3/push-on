@@ -1,5 +1,6 @@
 import React, {useContext} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {NavigationContext} from '@react-navigation/native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {SocialLoginButtons} from '../components/features/account/SocialLoginButtons';
@@ -109,7 +110,7 @@ export default function AuthScreen({onRetryGuest}: AuthScreenProps) {
           </Text>
           {navigation ? (
             <View style={styles.links}>
-              <Pressable accessibilityRole="link" hitSlop={8} onPress={() => navigation.navigate('TermsOfService')}>
+              <Pressable trackName="이용약관" accessibilityRole="link" hitSlop={8} onPress={() => navigation.navigate('TermsOfService')}>
                 <Text variant="caption" weight={600} style={styles.link}>
                   이용약관
                 </Text>
@@ -117,7 +118,7 @@ export default function AuthScreen({onRetryGuest}: AuthScreenProps) {
               <Text variant="caption" color="textMuted">
                 ·
               </Text>
-              <Pressable accessibilityRole="link" hitSlop={8} onPress={() => navigation.navigate('PrivacyPolicy')}>
+              <Pressable trackName="개인정보 처리방침" accessibilityRole="link" hitSlop={8} onPress={() => navigation.navigate('PrivacyPolicy')}>
                 <Text variant="caption" weight={600} style={styles.link}>
                   개인정보 처리방침
                 </Text>

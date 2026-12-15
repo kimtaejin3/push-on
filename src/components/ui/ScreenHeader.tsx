@@ -1,5 +1,6 @@
 import React, {type ReactNode} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from './Pressable';
 import {layout, space} from '../../theme';
 import {Icon} from './Icon';
 import {Text} from './Text';
@@ -16,6 +17,7 @@ export function ScreenHeader({title, onBack, right}: ScreenHeaderProps) {
       <View style={styles.side}>
         {onBack && (
           <Pressable
+            trackName="뒤로"
             accessibilityRole="button"
             accessibilityLabel="뒤로"
             onPress={onBack}

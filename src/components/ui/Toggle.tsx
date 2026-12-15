@@ -1,16 +1,20 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from './Pressable';
 import {color, layout, radius} from '../../theme';
 
 interface ToggleProps {
+  /** 분석에 남길 이름 */
+  name: string;
   value: boolean;
   onChange: (value: boolean) => void;
   disabled?: boolean;
 }
 
-export function Toggle({value, onChange, disabled = false}: ToggleProps) {
+export function Toggle({name, value, onChange, disabled = false}: ToggleProps) {
   return (
     <Pressable
+      trackName={name}
       accessibilityRole="switch"
       accessibilityState={{checked: value, disabled}}
       disabled={disabled}

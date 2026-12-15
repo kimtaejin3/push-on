@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {Pressable} from '../../ui/Pressable';
 import {
   monthSummaryLine,
   type MonthSummary,
@@ -92,6 +93,7 @@ export function MonthSummaryCard({
             {previous.activeDays}일 운동했어요
           </Text>
           <Pressable
+            trackName="지난달 기록 보기"
             accessibilityRole="button"
             onPress={onPrevious}
             style={styles.link}>
@@ -104,6 +106,7 @@ export function MonthSummaryCard({
       ) : null}
       {onRetryComparison ? (
         <Pressable
+          trackName="지난달 기록 다시 불러오기"
           accessibilityRole="button"
           onPress={onRetryComparison}
           style={styles.link}>

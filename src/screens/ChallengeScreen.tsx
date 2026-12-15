@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {AppState, Pressable, ScrollView, StatusBar, StyleSheet, View} from 'react-native';
+import {AppState, ScrollView, StatusBar, StyleSheet, View} from 'react-native';
+import {Pressable} from '../components/ui/Pressable';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {RouteProp, useRoute} from '@react-navigation/native';
 import {useQuery} from '@tanstack/react-query';
@@ -24,6 +25,7 @@ import {testThreshold} from '../domain/hundredPushups';
 import {WEEKS} from '../constants/hundredPushups';
 import {useKeepAwakeWhile} from '../hooks/useKeepAwakeWhile';
 import useInterval from '../hooks/useInterval';
+import {useWorkoutTracking} from '../hooks/useWorkoutTracking';
 import {useSession} from '../hooks/useSession';
 import {AppStackParamList} from '../navigations/AppNavigation';
 import {getBestSetBefore} from '../remote/workoutHistory';
@@ -76,6 +78,13 @@ function ChallengeScreen(): React.JSX.Element {
   const testWeek = isProgramTest && program?.testDue ? program.week : null;
   const threshold = testWeek === null ? null : testThreshold(testWeek);
   const tracking = isTracking && !isPaused;
+  const analytics = useWorkoutTracking(mode, manager.manualCounting, pushUpCount);
+  const {started} = analytics;
+  useEffect(() => {
+    if (isTracking) {
+      started();
+    }
+  }, [isTracking, started]);
   useKeepAwakeWhile(!isFinished && (countdown > 0 || starting || isTracking));
 
   useInterval(
@@ -129,6 +138,7 @@ function ChallengeScreen(): React.JSX.Element {
 
   const finish = () => {
     stop();
+    analytics.completed({reps: pushUpCount, seconds: elapsedTime, sets: 1});
     setIsFinished(true);
   };
   const title =
@@ -170,6 +180,7 @@ function ChallengeScreen(): React.JSX.Element {
           title={title}
         />
         <Pressable
+          trackName={null}
           style={styles.hero}
           disabled={!(manager.manualCounting && tracking)}
           onPress={manager.countByTap}

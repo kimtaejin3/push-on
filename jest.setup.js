@@ -42,3 +42,6 @@ jest.mock('react-native-haptic-feedback', () => ({
   default: {trigger: jest.fn()},
   trigger: jest.fn(),
 }));
+
+// 분석(PostHog)은 테스트에서 아무것도 보내지 않는다
+jest.mock('posthog-react-native', () => ({__esModule: true, default: jest.fn()}));

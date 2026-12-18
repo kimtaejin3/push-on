@@ -48,7 +48,7 @@
 ## 4. iOS 1.9.0 출시 뒤
 
 - [x] **(Claude)** AdMob 에 iOS 앱 스토어 연결 ("Add store") — 2026-12-14
-- [ ] **(Claude)** AdMob iOS 앱 소유 확인(app-ads.txt) — 파일·도메인은 맞음, 구글이 아직 못 읽음(최대 7일). 12-15 부터 "Verify app → Check for updates" 다시 누르기. 풀리기 전엔 iOS 광고 노출 제한
+- [x] **(Claude)** AdMob iOS 앱 소유 확인(app-ads.txt) — 2026-12-18 확인 완료, iOS 앱 Ready·광고 제한 해제
 - [x] **(직접)** `app_versions` 업데이트 SQL — 2026-12-14 실행·확인 — iOS 도 1.9.0 이 된 뒤에만 (1.8.0 iOS 빌드에는 Android 전용 업데이트 확인 가드가 없음)
 - [ ] **(Claude)** 운동 인증 공유 카드 (스토리용 이미지) — 새해 캠페인용
 - [ ] **(같이)** 새해 "2027 30일 푸쉬업 챌린지" 캠페인: 12월 중순까지 기능, 12월 말부터 숏폼·커뮤니티(디스콰이엇·긱뉴스·에브리타임·홈트 카페)
@@ -61,6 +61,7 @@
 
 ## 진행 기록
 
+- 2026-12-18: **AdMob iOS 승인 완료**(Ready, app-ads.txt verified). 1.9.1 두 스토어 공개, PostHog 데이터 수신 확인. 최근 7일 광고: iOS 노출 18·Android 0. 수익 $10 이 되면 AdMob 본인 확인·주소 PIN·계좌 등록(직접)
 - 2026-12-15 21:30: **1.9.1 심사 제출(iOS 빌드 6 '심사 대기', Android 46 '심사 중')**. 둘 다 통과하면 자동 공개(대표 결정: 처리방침 시행일 12-22를 기다리지 않음). 내용: 앱 이용 기록 분석(PostHog). iOS 개인정보 라벨에 사용 데이터·사용자 ID·피트니스의 분석 목적 추가, Play 데이터 보안 갱신. AD_ID 오류는 1.9.0과 같이 '권한 없이 출시'. 대표 계정은 PostHog에서 내부 사용자로 제외. 미확인: 실기기에서 운동·로그인·결제 이벤트, Android 실행
 - 2026-12-14: `app_versions` 1.9.0(선택 업데이트) 반영 확인. 다음 버전 할 일: iOS 업데이트 안내(지금은 Android 전용, UpdateModal 이 Play 스토어만 엶) — App Store id6838739253
 - 2026-12-14: **iOS 1.9.0 App Store 공개**. AdMob iOS 앱에 App Store 6838739253 연결(승인 상태는 아직 Requires review), app-ads.txt 확인 대기. Android 1.9.0 (45) 프로덕션 공개 확인

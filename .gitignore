@@ -81,3 +81,9 @@ yarn-error.log
 
 # Python cache (store/appstore/screenshots/build.py)
 __pycache__/
+
+# 비공개 인수인계 (사용자·계정·수익·보안 메모). 이 저장소는 공개라 커밋하지 않는다
+docs/private/
+
+# Supabase CLI 임시 파일
+supabase/.temp/

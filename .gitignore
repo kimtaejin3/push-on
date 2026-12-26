@@ -87,3 +87,6 @@ docs/private/
 
 # Supabase CLI 임시 파일
 supabase/.temp/
+
+# Vercel 로컬 연결 설정
+.vercel

@@ -22,6 +22,7 @@ import ProgramTableScreen from '../screens/ProgramTableScreen';
 import StreakScreen from '../screens/StreakScreen';
 import WorkoutReminderScreen from '../screens/WorkoutReminderScreen';
 import AchievementsScreen from '../screens/AchievementsScreen';
+import EventDetailScreen from '../screens/EventDetailScreen';
 import {WorkoutPlan} from '../domain/workoutSession';
 import {useSession} from '../hooks/useSession';
 import {Button} from '../components/ui/Button';
@@ -57,6 +58,7 @@ const AppStack = createNativeStackNavigator({
     ProgramTable: ProgramTableScreen,
     Streak: StreakScreen,
     Achievements: AchievementsScreen,
+    EventDetail: EventDetailScreen,
     Setting: SettingScreen,
     TermsOfService: TermsOfServiceScreen,
     PrivacyPolicy: PrivacyPolicyScreen,
@@ -242,6 +244,7 @@ export type AppStackParamList = {
   ProgramTable: undefined;
   Streak: undefined;
   Achievements: undefined;
+  EventDetail: {eventId: string};
   Setting: undefined;
   TermsOfService: undefined;
   PrivacyPolicy: undefined;

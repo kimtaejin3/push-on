@@ -4,6 +4,7 @@ import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {Alert, ScrollView, StyleSheet, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {NativeAdCard} from '../components/ads/NativeAdCard';
+import {EventBanner} from '../components/features/event/EventBanner';
 import {OtherWorkoutRow} from '../components/features/home/OtherWorkoutRow';
 import {StreakRow} from '../components/features/home/StreakRow';
 import {TodayHero} from '../components/features/home/TodayHero';
@@ -190,6 +191,7 @@ function HomeScreen(): React.JSX.Element {
           </Text>
           <Text variant="title">오늘 할 운동</Text>
         </View>
+        <EventBanner now={now} />
         {renderHero()}
         {showBackup && backup && (
           <GuestBackupCard

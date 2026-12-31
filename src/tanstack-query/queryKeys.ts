@@ -49,5 +49,14 @@ export const queryKeys = {
     all: ['appConfig'] as const,
     ads: ['appConfig', 'ads'] as const,
   },
+
+  // 이벤트 배너·상세·참여 상태
+  events: {
+    all: ['events'] as const,
+    active: ['events', 'active'] as const,
+    detail: (eventId: string) => ['events', 'detail', eventId] as const,
+    status: (eventId: string, userId: string, isGuest: boolean) =>
+      ['events', 'status', eventId, userId, isGuest] as const,
+  },
   workoutPrefs: ['workoutPrefs'],
 } as const;

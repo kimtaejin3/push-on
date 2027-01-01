@@ -9,12 +9,12 @@
 |---|---|
 | iOS | **1.9.1 (빌드 6) 공개** (2026-12-15 UTC). 번들 `com.pushon`, App Store ID `6838739253`, 팀 `K88WFRU2SJ` |
 | Android | **1.9.1 (versionCode 46) 공개** (2026-12-18 확인). 패키지 `com.pushupapp` |
-| 업데이트 안내 | `app_versions` 최신 행 1.9.0, 강제 아님. 1.9.1 행은 넣지 않았다 |
+| 업데이트 안내 | `app_versions` 운영 최신 행은 1.9.2(강제). `feat/ios-update-modal` 에서 iOS·Android 플랫폼 분리(`docs/APP_VERSIONS_PLATFORM.sql`) 및 1.9.3(iOS 8 / Android 48) 코드 준비 완료. 운영 DB 적용 완료. 아이폰 16에서 모달 표시 확인(서버 로그). 스토어 이동 버튼 실기기 확인·출시는 미진행 |
 | 광고 | AdMob 두 앱 모두 Ready, app-ads.txt 확인 완료 (12-18) |
 | 결제 | 평생 Pro 1,900원 판매 중. **실제 구매→광고 제거→복원 테스트는 아직 안 함** |
 | 행동 분석 | PostHog 수신 중 (릴리스 빌드만) |
 | 테스트 | tsc·eslint 통과, jest 531개 통과, `App.test.tsx` 만 원래 실패 (12-25) |
-| 진행 중인 코드 작업 | 없음. `main` 과 origin 이 같다 |
+| 진행 중인 코드 작업 | `feat/ios-update-modal` — iOS 업데이트 모달 + `app_versions` 플랫폼 분리 + 1.9.3(iOS 8 / Android 48) 구현(PR 검토·출시 대기) |
 
 **지금 가장 큰 문제는 유입이고, 그다음이 첫 실행에서 운동까지 이어지지 않는 것이다.** 광고를 늘리는 것보다 이 둘이 먼저라는 게 에이전트의 의견이고, 대표가 확정한 것은 아니다.
 
@@ -46,7 +46,7 @@ AdMob 전면 광고 단위에도 사용자당 12시간 1회 제한을 걸어 두
 - [ ] (직접) Play 판매자(trader) 상태 신고, **2027년 2월까지**. 어떤 정보가 공개되는지 보고 결정
 - [ ] (직접) Play 15% 수수료 신청, 통신판매업 신고 — `docs/pro-iap-checklist.md` 에 미완료로 남아 있음. 현재 상태는 확인 필요
 - [ ] (직접) AdMob 수익이 약 $10 이 되면 본인 확인·주소 PIN·계좌 등록
-- [ ] 다음 버전: iOS 업데이트 안내. `App.tsx` 의 확인이 Android 전용이고 `UpdateModal` 은 Play 만 연다. iOS 를 App Store 로 보내도록 추가
+- [ ] 다음 버전(1.9.3): iOS 업데이트 안내 배포 마무리 — 앱 코드·`docs/APP_VERSIONS_PLATFORM.sql`·`UPDATE_APP_VERSION_1.9.3.sql`·테스트 작성 완료(`feat/ios-update-modal`). 남은 것: 실기기에서 스토어 이동 버튼 확인 → 스토어 빌드·제출 → 공개 뒤 `UPDATE_APP_VERSION_1.9.3.sql` 실행
 - [ ] 다음 버전: 레벨·배지 App Store 스크린샷
 - [ ] 회원 탈퇴 Edge Function 점검 (비공개 문서)
 - [ ] Android `libfilament-jni.so` 16KB 페이지 크기 경고, edge-to-edge, R8 경고. 대상 SDK 경고는 미확인
@@ -60,7 +60,7 @@ React Native 0.79.4(New Arch, Hermes), React 19, TypeScript, React Navigation 7(
 
 | 위치 | 내용 |
 |---|---|
-| `App.tsx` | Provider 와 광고·결제·분석 부트스트랩, Android 업데이트 확인 |
+| `App.tsx` | Provider 와 광고·결제·분석 부트스트랩, iOS·Android 업데이트 확인 |
 | `src/navigations/AppNavigation.tsx` | 화면 목록, 게스트 자동 로그인, 계정 변경 시 캐시 초기화, 시작 화면 |
 | `src/screens/` | 화면. 핵심은 `HomeScreen`, `ChallengeScreen`(한 번에 몇 개?·실력 테스트), `WorkoutScreen`(세트·100개 챌린지) |
 | `src/domain/` | 화면과 분리된 규칙(광고 빈도, 스트릭, 업적, 100개 챌린지, Pro, 게스트 권유). 테스트는 `__tests__/domain` |
@@ -88,7 +88,7 @@ React Native 0.79.4(New Arch, Hermes), React 19, TypeScript, React Navigation 7(
 | `pushup_daily_totals` | `user_id, date, total_reps`. 열 이름은 `total_reps` 다(`total_pushups` 아님) |
 | `pushup_programs` | 100개 챌린지 진행 상태. 본인만 |
 | `app_config` | 광고 서버 설정, `id='default'` 한 행 |
-| `app_versions` | 업데이트 안내. 앱은 최신 행만 읽는다 |
+| `app_versions` | 업데이트 안내(`platform` nullable: `ios`/`android`/`NULL`=양쪽). Android 는 `app_versions`(RLS 로 android/NULL 만 노출), iOS 는 읽기 전용 뷰 `app_versions_ios`(ios/NULL) 로 최신 1행 조회. 마이그레이션 `docs/APP_VERSIONS_PLATFORM.sql`(2027-01-01 운영 적용) |
 | `apple_tokens` | 탈퇴 때 애플 연결을 끊기 위한 토큰 |
 
 날짜는 KST 기준. 읽기 조회(가끔 응답이 늦거나 멈추므로 제한 시간을 둔다):
@@ -123,7 +123,7 @@ supabase db query --linked --project-ref lyzmpbgastvarksnqgjo "select ..."
 ## 7. 작업 절차
 
 ### 버전 올리기
-`android/app/build.gradle`(versionCode +1, versionName), `ios/pushupApp.xcodeproj/project.pbxproj`(MARKETING_VERSION, CURRENT_PROJECT_VERSION), `package.json`, `src/utils/version.ts`, `RELEASE_NOTES_X.Y.Z.txt`, 필요하면 `UPDATE_APP_VERSION_X.Y.Z.sql`. SQL 은 스토어 공개 뒤에 대표가 실행한다.
+`android/app/build.gradle`(versionCode +1, versionName), `ios/pushupApp.xcodeproj/project.pbxproj`(MARKETING_VERSION, CURRENT_PROJECT_VERSION), `package.json`, `package-lock.json`, `src/utils/version.ts`(`CURRENT_APP_VERSION`), `RELEASE_NOTES_X.Y.Z.txt`, 필요하면 `UPDATE_APP_VERSION_X.Y.Z.sql`. SQL 은 스토어 공개 뒤에 대표가 실행한다. `docs/APP_VERSIONS_PLATFORM.sql` 적용 이후에는 기존 `ON CONFLICT (version)` 대신 `platform` 컬럼과 `ON CONFLICT (version, (coalesce(platform, 'all')))` 를 쓰는 새 `INSERT` 를 사용한다.
 
 ### Android
 ```bash
@@ -173,3 +173,4 @@ AdMob, Play Console, App Store Connect, PostHog 는 대표의 Chrome 에 로그�
 - `docs/superpowers/specs/`, `docs/superpowers/plans/` — 기능별 설계와 계획
 - `docs/pro-iap-checklist.md` — 결제 설정 기록
 - `SECURITY_RLS_FIX.sql`, `LEADERBOARD_*.sql`, `STREAK.sql`, `APP_CONFIG.sql` — 운영 DB 에 적용한 SQL
+- `docs/APP_VERSIONS_PLATFORM.sql` — `app_versions` 플랫폼 분리·`app_versions_ios` 뷰 마이그레이션 SQL (2027-01-01 운영 DB 적용)

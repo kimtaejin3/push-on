@@ -1,0 +1,57 @@
+-- ⚠️ 앱은 최신 행 하나만 봅니다. 아래 선택 업데이트(force_update=false)를 추가하면
+--    기존 1.9.2 강제 업데이트 대신 선택 업데이트가 표시됩니다.
+--    강제 업데이트를 유지하려면 새 행의 force_update 를 true 로 바꾸세요.
+
+-- 1.9.3 버전 정보 추가 (선택 업데이트)
+-- ⚠️ 스토어(App Store / Play 스토어)에 1.9.3 이 실제로 공개된 뒤에 실행하세요.
+--    먼저 실행하면 아직 받을 수 없는 버전으로 업데이트 안내가 뜹니다.
+--
+-- 선행 조건:
+--   1. docs/APP_VERSIONS_PLATFORM.sql 마이그레이션을 먼저 실행하세요.
+--   2. 위 마이그레이션에서 version 단독 UNIQUE 제약(app_versions_version_key)이 제거되므로
+--      예전 SQL 의 ON CONFLICT (version) 대신 ON CONFLICT (version, (coalesce(platform, 'all'))) 를 사용합니다.
+--
+-- 실행 방법:
+--   Supabase SQL Editor 에서 실제 공개가 끝난 스토어에 해당하는 블록만 주석을 풀어 실행하세요.
+
+-- [옵션 A] iOS App Store 에 1.9.3 공개 뒤 실행:
+-- INSERT INTO public.app_versions (version, platform, force_update, release_notes)
+-- VALUES (
+--   '1.9.3',
+--   'ios',
+--   false,
+--   '• iOS에서도 새 버전이 나오면 앱 안에서 바로 업데이트 안내를 받을 수 있어요
+-- • 업데이트 확인이 더 안정적으로 동작하도록 개선했어요'
+-- )
+-- ON CONFLICT (version, (coalesce(platform, 'all'))) DO UPDATE SET
+--   force_update = EXCLUDED.force_update,
+--   release_notes = EXCLUDED.release_notes,
+--   created_at = NOW();
+
+-- [옵션 B] Android Play 스토어에 1.9.3 공개 뒤 실행:
+-- INSERT INTO public.app_versions (version, platform, force_update, release_notes)
+-- VALUES (
+--   '1.9.3',
+--   'android',
+--   false,
+--   '• iOS에서도 새 버전이 나오면 앱 안에서 바로 업데이트 안내를 받을 수 있어요
+-- • 업데이트 확인이 더 안정적으로 동작하도록 개선했어요'
+-- )
+-- ON CONFLICT (version, (coalesce(platform, 'all'))) DO UPDATE SET
+--   force_update = EXCLUDED.force_update,
+--   release_notes = EXCLUDED.release_notes,
+--   created_at = NOW();
+
+-- [옵션 C] iOS·Android 양쪽 스토어 모두 1.9.3 공개 뒤 공통(platform = NULL)으로 등록할 때:
+-- INSERT INTO public.app_versions (version, platform, force_update, release_notes)
+-- VALUES (
+--   '1.9.3',
+--   NULL,
+--   false,
+--   '• iOS에서도 새 버전이 나오면 앱 안에서 바로 업데이트 안내를 받을 수 있어요
+-- • 업데이트 확인이 더 안정적으로 동작하도록 개선했어요'
+-- )
+-- ON CONFLICT (version, (coalesce(platform, 'all'))) DO UPDATE SET
+--   force_update = EXCLUDED.force_update,
+--   release_notes = EXCLUDED.release_notes,
+--   created_at = NOW();

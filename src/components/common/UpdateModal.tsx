@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Linking,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
@@ -9,6 +10,39 @@ import {
 import {Pressable} from '../ui/Pressable';
 import {color, radius, space} from '../../theme';
 import {Text} from '../ui/Text';
+
+const ANDROID_PACKAGE_NAME = 'com.pushupapp';
+const IOS_APP_STORE_ID = '6838739253';
+
+export interface StoreUrls {
+  primaryUrl: string;
+  fallbackUrl: string;
+}
+
+export function getStoreUrls(platform: string = Platform.OS): StoreUrls {
+  if (platform === 'ios') {
+    return {
+      primaryUrl: `itms-apps://apps.apple.com/app/id${IOS_APP_STORE_ID}`,
+      fallbackUrl: `https://apps.apple.com/app/id${IOS_APP_STORE_ID}`,
+    };
+  }
+
+  return {
+    primaryUrl: `market://details?id=${ANDROID_PACKAGE_NAME}`,
+    fallbackUrl: `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE_NAME}`,
+  };
+}
+
+export async function openStoreUpdatePage(
+  platform: string = Platform.OS,
+): Promise<void> {
+  const {primaryUrl, fallbackUrl} = getStoreUrls(platform);
+  try {
+    await Linking.openURL(primaryUrl);
+  } catch {
+    await Linking.openURL(fallbackUrl);
+  }
+}
 
 interface UpdateModalProps {
   visible: boolean;
@@ -28,13 +62,7 @@ export function UpdateModal({
   onDismiss,
 }: UpdateModalProps) {
   const handleUpdate = () => {
-    const packageName = 'com.pushupapp';
-    const playStoreUrl = `market://details?id=${packageName}`;
-    const webUrl = `https://play.google.com/store/apps/details?id=${packageName}`;
-
-    Linking.openURL(playStoreUrl).catch(() => {
-      Linking.openURL(webUrl);
-    });
+    openStoreUpdatePage().catch(() => {});
 
     // 스토어에서 업데이트하지 않고 돌아온 경우에도 필수 업데이트는 계속 표시한다
     if (!forceUpdate) {

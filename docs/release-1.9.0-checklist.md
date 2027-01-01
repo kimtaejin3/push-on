@@ -61,6 +61,7 @@
 
 ## 진행 기록
 
+- 2027-01-01: **iOS 업데이트 모달·플랫폼별 버전 분리 구현 (`feat/ios-update-modal`, 1.9.3 / iOS 8 / Android 48)** — `docs/APP_VERSIONS_PLATFORM.sql`(nullable `platform`, `(version, coalesce(platform, 'all'))` 복합 고유 인덱스, Android 보호 RLS, 읽기 전용 `app_versions_ios` 뷰) 작성. `App.tsx`·`src/remote/app.ts` 에서 iOS(`app_versions_ios`)·Android(`app_versions`) 모두 플랫폼/NULL 필터로 최신 1행 조회, `UpdateModal` 에 iOS App Store(`itms-apps://` → `https://` 폴백, `id6838739253`) 연결. 버전 1.9.3(`CURRENT_APP_VERSION` 포함), `RELEASE_NOTES_1.9.3.txt`, `UPDATE_APP_VERSION_1.9.3.sql`(스토어 공개 뒤 실행 안내 주석 처리), Jest 테스트 추가. 운영 DB `docs/APP_VERSIONS_PLATFORM.sql` 적용·기존 Android 조회 확인 완료. 아이폰 16 Release 1.9.3(8) 설치·실행. iOS 전용 임시 9.9.9 행으로 실제 모달 onShow 확인(서버 로그), 임시 행 삭제 확인, 테스트 코드 없는 최종 빌드 재설치. **미완료**: 실기기에서 App Store 이동 버튼 확인, 스토어 빌드·제출 및 공개 뒤 `UPDATE_APP_VERSION_1.9.3.sql` 실행
 - 2026-12-26: **앱 다운로드 랜딩 페이지 배포** — `web/index.html` + `web/icon.png` 작성 후 Vercel(`pushon-app` → `https://pushon-app-beryl.vercel.app`) 프로덕션 배포. iOS/Android 기기 자동 감지 및 OG 메타태그 포함
 - 2026-12-25: **인수인계 문서 작성** — `AGENTS.md`(규칙), `docs/HANDOFF.md`(상태·구조·결정·절차), 비공개 메모는 `docs/private/`(커밋 안 됨). tsc·eslint 통과, jest 531개 통과(App.test.tsx 만 원래 실패). 대표 답 대기: 첫 실행 화면, 전면 광고 간격, 새해 챌린지
 - 2026-12-18: **AdMob iOS 승인 완료**(Ready, app-ads.txt verified). 1.9.1 두 스토어 공개, PostHog 데이터 수신 확인. 최근 7일 광고: iOS 노출 18·Android 0. 수익 $10 이 되면 AdMob 본인 확인·주소 PIN·계좌 등록(직접)
